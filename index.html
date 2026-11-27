@@ -1,0 +1,2020 @@
+import json
+
+words_raw = [
+    ("Addition", "תוספת, הוספה", "נשמע כמו Add – להוסיף (כמו סימן + בחשבון)", "We need the ____ of two more chairs for the guests.", "אנחנו צריכים תוספת של עוד שני כיסאות לאורחים."),
+    ("advance", "התקדמות", "כמו Advanced – צעד אחד קדימה", "Medical science has made a huge ____ in recent years.", "המדע הרפואי עשה התקדמות ענקית בשנים האחרונות."),
+    ("advanced", "מתקדם", "אחרי שלב הבסיס עוברים לרמה מתקדמת", "She is taking an ____ English course at the university.", "היא לוקחת קורס אנגלית מתקדם באוניברסיטה."),
+    ("advertising", "פרסום", "Ad = מודעה, Advertising = עולם הפרסומת", "Many companies spend millions on online ____.", "חברות רבות מוציאות מיליונים על פרסום מקוון."),
+    ("among other things", "בין היתר", "Among = בין, Other things = דברים אחרים", "We discussed, ____, the schedule for the school trip.", "דנו, בין היתר, בלוח הזמנים של הטיול השנתי."),
+    ("analysis", "ניתוח, אנליזה", "נשמע בדיוק כמו 'אנליזה' בעברית", "The scientist published a detailed ____ of the water samples.", "המדען פרסם ניתוח מפורט של דגימות המים."),
+    ("analyze", "לנתח", "הפועל של אנליזה – לפרק לגורמים ולבדוק", "Doctors ____ blood tests to check a patient's health.", "רופאים מנתחים בדיקות דם כדי לבדוק את בריאות המטופל."),
+    ("appear", "להיראות, להופיע", "כשקוסם עושה הוקוס-פוקוס, פתאום מופיע ארנב", "A rainbow will often ____ after the rain stops.", "קשת בענן מופיעה לעיתים קרובות אחרי שהגשם מפסיק."),
+    ("appearance", "מראה חיצוני, הופעה", "איך שאת נראית כשאת מופיעה בדלת", "You shouldn't judge people only by their ____.", "לא כדאי לשפוט אנשים רק לפי המראה החיצוני שלהם."),
+    ("approach", "גישה, לגשת", "להתקרב למישהו או לבעיה מזווית מסוימת", "We need a new ____ to solve this math problem.", "אנחנו צריכים גישה חדשה כדי לפתור את בעיית המתמטיקה הזו."),
+    ("as", "כפי ש", "מילה קצרה שמחברת השוואה או זמן ('כפי ש...', 'בזמן ש...')", "Please do the exercise ____ I showed you earlier.", "בבקשה תעשי את התרגיל כפי שהראיתי לך קודם."),
+    ("at least", "לפחות", "Least = הכי מעט, ביחד: לכל הפחות", "You should drink ____ eight glasses of water a day.", "כדאי לשתות לפחות שמונה כוסות מים ביום."),
+    ("average", "ממוצע", "לא הכי גבוה ולא הכי נמוך – בדיוק באמצע", "The ____ temperature in summer is around thirty degrees.", "הטמפרטורה הממוצעת בקיץ היא בסביבות שלושים מעלות."),
+    ("be responsible for", "להיות אחראי ל", "Response = תגובה; מי שאחראי נותן דין וחשבון", "Each student will ____ cleaning their own desk.", "כל תלמיד יהיה אחראי לניקוי השולחן שלו."),
+    ("before", "לפני", "Before & After – תמונות של 'לפני ואחרי'", "Always wash your hands ____ eating dinner.", "תמיד תשטפי ידיים לפני ארוחת הערב."),
+    ("can", "יכול, פחית", "גם 'אני יכול' וגם 'פחית' שתייה קרה", "She ____ swim faster than anyone else in her class.", "היא יכולה לשחות מהר יותר מכל אחד אחר בכיתה שלה."),
+    ("challenge", "לאתגר, אתגר", "צ'אלנג' בטיקטוק – משימה מאתגרת", "Climbing the highest mountain was a real ____ for the team.", "הטיפוס על ההר הגבוה ביותר היה אתגר אמיתי עבור הצוות."),
+    ("chance", "סיכוי, הזדמנות", "קח צ'אנס! תן לזה הזדמנות", "If you study hard, you have a good ____ of passing.", "אם תלמדי קשה, יש לך סיכוי טוב לעבור."),
+    ("change", "לשנות, להחליף", "צ'יינג' – המקום שבו מחליפים כסף", "Autumn is the season when leaves ____ their color.", "הסתיו הוא העונה שבה העלים משנים את צבעם."),
+    ("characteristic", "מאפיין, תכונה", "Character = דמות; התכונות שבונות את הדמות", "Patience is an important ____ for a good teacher.", "סבלנות היא תכונה חשובה למורה טוב."),
+    ("characterize", "לאפיין; לתאר", "לתת לדמות או למקום את הסימנים המזהים שלו", "Sunny weather and beaches ____ the city of Eilat.", "מזג אוויר שמשי וחופים מאפיינים את העיר אילת."),
+    ("claim", "לטעון, טענה", "להכריז שמשהו נכון, גם אם עוד לא הוכחת", "The company's ads ____ that the cream works in one day.", "הפרסומות של החברה טוענות שהקרם עובד תוך יום אחד."),
+    ("common", "נפוץ", "משהו שרואים בכל מקום אצל כולם", "Colds are very ____ during the winter months.", "הצטננויות הן נפוצות מאוד במהלך חודשי החורף."),
+    ("complicate", "לסבך", "להפוך משהו פשוט לפלונטר", "Don't ____ the instructions; keep them simple and clear.", "אל תסבך את ההוראות; שמור עליהן פשוטות וברורות."),
+    ("complicated", "מסובך, מורכב", "פאזל של 5,000 חלקים בצבע לבן", "The rules of this board game are too ____ for beginners.", "החוקים של משחק הקופסה הזה מסובכים מדי למתחילים."),
+    ("concern", "דאגה, עניין, לדאוג", "כשמשהו מעסיק ומדאיג אותך", "Air pollution is a growing ____ for people around the world.", "זיהום אוויר הוא דאגה גוברת עבור אנשים ברחבי העולם."),
+    ("concerned", "מודאג, מוטרד", "אדם שמרגיש דאגה לגבי מישהו או משהו", "Parents are often ____ about how much time kids spend on screens.", "הורים מודאגים לעיתים קרובות מכמות הזמן שילדים מבלים מול מסכים."),
+    ("concerning", "בנוגע ל", "מילה רשמית במקום 'about' – לגבי הנושא", "We received an email ____ the changes in the exam dates.", "קיבלנו אימייל בנוגע לשינויים במועדי הבחינות."),
+    ("concerned with", "עוסק ב", "כשהספר או המחקר מתעסק בנושא מסוים", "This chapter is ____ the history of ancient Egypt.", "הפרק הזה עוסק בהיסטוריה של מצרים העתיקה."),
+    ("conditions", "תנאים, מצבים", "תנאי מזג האוויר או תנאי המחיה", "The hikers had to walk in difficult weather ____.", "המטיילים נאלצו ללכת בתנאי מזג אוויר קשים."),
+    ("conduct", "לערוך", "לנהל ניסוי, סקר או תזמורת", "Researchers will ____ a survey among high school students.", "חוקרים יערכו סקר בקרב תלמידי תיכון."),
+    ("consequence", "תוצאה, השלכה", "מה שקורה בעקבות מעשה שעשית", "Feeling tired in the morning is a ____ of staying up late.", "תחושת עייפות בבוקר היא תוצאה של הישארות ערה עד מאוחר."),
+    ("consequently", "כתוצאה", "מילת קישור: ולכן, כתוצאה מכך", "He forgot to set his alarm; ____, he missed the bus.", "הוא שכח לכוון את השעון המעורר; כתוצאה מכך, הוא פספס את האוטובוס."),
+    ("considerable", "ניכר, חשוב", "כמות שאי אפשר להתעלם ממנה – שווה לשקול (Consider)", "Building the new bridge required a ____ amount of money.", "בניית הגשר החדש דרשה סכום כסף ניכר."),
+    ("cope", "להתמודד", "להחזיק מעמד ולהסתדר מול קושי או לחץ", "Exercise helps many people ____ with daily stress.", "פעילות גופנית עוזרת לאנשים רבים להתמודד עם לחץ יומיומי."),
+    ("critic", "מבקר (ביקורת)", "מי שכותב ביקורת על סרטים או מסעדות", "The food ____ loved the new restaurant in Tel Aviv.", "מבקר האוכל אהב את המסעדה החדשה בתל אביב."),
+    ("criticize", "להעביר ביקורת", "להגיד למישהו מה לא בסדר במה שהוא עשה", "It is easy to ____ others, but harder to offer solutions.", "קל להעביר ביקורת על אחרים, אך קשה יותר להציע פתרונות."),
+    ("criticism", "ביקורת", "הערות על מה שטוב או דורש שיפור", "A good artist learns how to accept constructive ____.", "אמן טוב לומד כיצד לקבל ביקורת בונה."),
+    ("current", "נוכחי", "מה שקורה ממש בזרם של הרגע הזה", "Who is the ____ prime minister of the country?", "מי ראש הממשלה הנוכחי של המדינה?"),
+    ("currently", "כרגע, נכון לעכשיו", "ממש עכשיו, בנקודת הזמן הנוכחית", "My sister is ____ living in London for her studies.", "אחותי גרה כרגע בלונדון לצורך לימודיה."),
+    ("deliberate", "מכוון", "נעשה בכוונה תחילה, לא בטעות", "The player made a ____ foul to stop the counterattack.", "השחקן ביצע עבירה מכוונת כדי לעצור את התקפת הנגד."),
+    ("demonstration", "הוכחה, הפגנה, הדגמה", "דמו (Demo) – להראות מול העיניים או להפגין ברחוב", "The chef gave a live ____ of how to make fresh pasta.", "השף נתן הדגמה חיה של אופן הכנת פסטה טרייה."),
+    ("design", "לעצב, עיצוב", "דיזיין – תכנון אסתטי של בגד, אתר או חדר", "She wants to study interior ____ after finishing school.", "היא רוצה ללמוד עיצוב פנים לאחר סיום בית הספר."),
+    ("designer", "מעצב", "האדם שיוצר את העיצוב", "The famous fashion ____ presented a colorful summer collection.", "מעצב האופנה המפורסם הציג קולקציית קיץ צבעונית."),
+    ("destruction", "הרס, חורבן", "ההפך מבנייה (Construction מול Destruction)", "The earthquake caused widespread ____ in the old city.", "רעידת האדמה גרמה להרס נרחב בעיר העתיקה."),
+    ("developed", "מפותח", "מדינה או טכנולוגיה שכבר הגיעו לרמה גבוהה", "Japan is one of the most technologically ____ countries.", "יפן היא אחת המדינות המפותחות ביותר מבחינה טכנולוגית."),
+    ("developing", "מתפתח", "נמצא בתהליך צמיחה והתפתחות (עם ing פעיל)", "The baby's brain is rapidly ____ during the first year.", "המוח של התינוק מתפתח במהירות במהלך השנה הראשונה."),
+    ("development", "פיתוח, התפתחות", "שם העצם של התהליך – צמיחה והתקדמות", "Reading to children supports their language ____.", "קריאה לילדים תומכת בהתפתחות השפה שלהם."),
+    ("disagreement", "חוסר הסכמה", "Dis (שלילה) + Agreement (הסכמה) = ויכוח", "They had a minor ____ about which movie to watch.", "הייתה להם אי-הסכמה קלה לגבי איזה סרט לראות."),
+    ("disaster", "אסון", "קטסטרופה גדולה – רעידת אדמה או כישלון מוחלט", "The heavy floods turned into a major natural ____.", "השיטפונות הכבדים הפכו לאסון טבע גדול."),
+    ("discovery", "תגלית, גילוי", "Dis-cover = להסיר את הכיסוי ולגלות אוצר חדש", "The ____ of penicillin changed modern medicine forever.", "גילוי הפניצילין שינה את הרפואה המודרנית לנצח."),
+    ("dislike", "לא לאהוב", "Dis (הפוך) + Like (לאהוב)", "Many children ____ eating broccoli and spinach.", "ילדים רבים לא אוהבים לאכול ברוקולי ותרד."),
+    ("doubt", "להטיל ספק, ספק", "ה-b שקטה! כשיש סימן שאלה בראש", "I ____ that it will rain today; the sky is completely clear.", "אני מטיל ספק בכך שיירד גשם היום; השמיים בהירים לגמרי."),
+    ("drop", "להפיל, טיפה", "טיפת גשם נופלת למטה", "Be careful not to ____ that glass on the floor.", "תיזהרי לא להפיל את הכוס הזו על הרצפה."),
+    ("educate", "לחנך, ללמד", "Education = חינוך; הפועל שמקנה ידע וערכים", "Schools aim to ____ students to become responsible citizens.", "בתי ספר שואפים לחנך תלמידים להיות אזרחים אחראיים."),
+    ("educated", "משכיל, מחונך", "מי שקיבל חינוך והשכלה רחבה", "She is a well-____ woman who speaks four languages.", "היא אישה משכילה הדוברת ארבע שפות."),
+    ("educator", "איש חינוך", "מורה, מרצה או מחנך במקצועו", "As a dedicated ____, he always looks for creative ways to teach.", "כאיש חינוך מסור, הוא תמיד מחפש דרכים יצירתיות ללמד."),
+    ("Efficiency", "יעילות", "להשיג מקסימום תוצאה במינימום זמן ומאמץ", "The new software improved the ____ of the whole office.", "התוכנה החדשה שיפרה את היעילות של המשרד כולו."),
+    ("efficient", "יעיל", "עובד חלק, מהר ובלי לבזבז אנרגיה", "LED bulbs are much more energy-____ than old bulbs.", "נורות לד יעילות הרבה יותר מבחינה אנרגטית מנורות ישנות."),
+    ("efficiently", "ביעילות", "תואר הפועל (עם ly) – לעשות משהו בצורה יעילה", "If you organize your notes, you will study more ____.", "אם תארגני את הסיכומים שלך, תלמדי בצורה יעילה יותר."),
+    ("emphasis", "דגש, הדגשה", "לשים מרקר זוהר על הנקודה החשובה", "The teacher put strong ____ on grammar rules.", "המורה שמה דגש חזק על כללי הדקדוק."),
+    ("emphasize", "להדגיש, להבליט", "להרים את הקול או לסמן כדי שכולם ישימו לב", "I want to ____ how important it is to arrive on time.", "אני רוצה להדגיש כמה חשוב להגיע בזמן."),
+    ("enjoyable", "מהנה", "Enjoy (ליהנות) + Able (אפשר) = כיף ליהנות מזה", "We had a very ____ afternoon at the beach.", "היה לנו אחר צהריים מהנה מאוד בחוף הים."),
+    ("enjoyment", "הנאה", "תחושת הכיף והשמחה ממשהו", "Listening to music brings great ____ to many people.", "האזנה למוזיקה מביאה הנאה רבה לאנשים רבים."),
+    ("essay", "חיבור", "טקסט ארוך שכותבים במבחן באנגלית או בספרות", "Every student has to write a 300-word ____ about climate change.", "כל תלמיד צריך לכתוב חיבור בן 300 מילים על שינוי האקלים."),
+    ("essentially", "בעיקרו, במהותו", "Essence = תמצית; כשמזקקים את העיקר", "Although the two phones look different, they are ____ the same.", "למרות ששני הטלפונים נראים שונים, הם בעיקרם אותו הדבר."),
+    ("even if", "אפילו אם", "תנאי קיצוני – גם במקרה שזה יקרה", "We will go for a walk tomorrow ____ it rains.", "נצא להליכה מחר אפילו אם יירד גשם."),
+    ("even though", "למרות ש", "ניגוד – עובדה שקיימת ובכל זאת קורה ההפך", "She passed the test ____ she didn't feel well.", "היא עברה את המבחן למרות שהיא לא הרגישה טוב."),
+    ("event", "אירוע, מאורע", "איוונט – מסיבה, תחרות או אירוע היסטורי", "The Olympic Games are the biggest sporting ____ in the world.", "המשחקים האולימפיים הם אירוע הספורט הגדול בעולם."),
+    ("exactly", "בדיוק", "אקזקטלי! בול על הנקודה בלי סטייה", "The train arrived at ____ 8:00 AM.", "הרכבת הגיעה בדיוק בשעה 8:00 בבוקר."),
+    ("except that", "אלא ש", "הכל מושלם, חוץ מפרט אחד קטן...", "The hotel was great, ____ the Wi-Fi was a bit slow.", "המלון היה נהדר, אלא שה-Wi-Fi היה קצת איטי."),
+    ("exist", "להיות קיים", "נמצא במציאות, חי וקיים בעולם", "Do you believe that life could ____ on other planets?", "האם את מאמינה שחיים יכולים להיות קיימים בכוכבי לכת אחרים?"),
+    ("existence", "קיום, מציאות", "עצם ההימצאות בעולם", "Many people are unaware of the ____ of this rare bird.", "אנשים רבים אינם מודעים לקיומה של הציפור הנדירה הזו."),
+    ("extraordinary", "יוצא מן הכלל, יוצא דופן", "Extra (מעבר) + Ordinary (רגיל) = מדהים ומיוחד", "She has an ____ memory and never forgets a face.", "יש לה זיכרון יוצא מן הכלל והיא לעולם לא שוכחת פנים."),
+    ("feature", "מאפיין", "פיצ'ר – תכונה מיוחדת באפליקציה או בפנים", "The newest phone has an amazing camera ____.", "לטלפון החדש ביותר יש מאפיין מצלמה מדהים."),
+    ("feedback", "משוב, ביקורת", "פידבק – תגובה שחוזרת אלייך אחרי ביצוע", "The manager gave positive ____ on our presentation.", "המנהל נתן משוב חיובי על המצגת שלנו."),
+    ("figure", "דמות", "פיגורה – צורה, דמות של אדם או גם מספר", "The mysterious ____ stood quietly at the end of the street.", "הדמות המסתורית עמדה בשקט בקצה הרחוב."),
+    ("figure out", "להבין, לקלוט", "לפצח את החידה בראש עד שנופל האסימון", "It took me ten minutes to ____ how to solve the riddle.", "לקח לי עשר דקות להבין איך לפתור את החידה."),
+    ("finance", "לממן, מימון", "פיננסים – כל מה שקשור לכסף ותקציב", "The government will ____ the construction of the new hospital.", "הממשלה תממן את בניית בית החולים החדש."),
+    ("financial", "כספי", "שקשור לכסף, בנקים וכלכלה", "They received ____ advice before buying their first house.", "הם קיבלו ייעוץ כספי לפני שקנו את הבית הראשון שלהם."),
+    ("findings", "ממצאים", "מה שהחוקרים מצאו (Find) בסוף הבדיקה", "The ____ of the study were published in a science journal.", "ממצאי המחקר פורסמו בכתב עת מדעי."),
+    ("Flexibility", "גמישות", "היכולת להתכופף או להתאים את עצמך לשינויים", "Yoga improves your balance and body ____.", "יוגה משפרת את שיווי המשקל ואת גמישות הגוף שלך."),
+    ("flexible", "גמיש", "לא נוקשה – מתגמש בלוחות זמנים או בתנועה", "My working hours are quite ____, so I can start at nine.", "שעות העבודה שלי די גמישות, כך שאני יכולה להתחיל בתשע."),
+    ("flood", "שיטפון, הצפה, להציף", "כשהנחל עולה על גדותיו והרחוב הופך לנהר", "Heavy rain caused a severe ____ in the low streets.", "גשם כבד גרם לשיטפון חמור ברחובות הנמוכים."),
+    ("flu", "שפעת", "קיצור של Influenza – חום, צינון ומיטה בחורף", "Half the class stayed home last week because of the ____.", "חצי מהכיתה נשארה בבית בשבוע שעבר בגלל השפעת."),
+    ("focus on/upon", "להתמקד ב..", "לכוון את הפוקוס של המצלמה לנקודה אחת", "Tonight I need to ____ studying for my biology exam.", "הלילה אני צריכה להתמקד בלמידה למבחן שלי בביולוגיה."),
+    ("focus", "מיקוד", "מרכז תשומת הלב", "The main ____ of the meeting was environmental safety.", "המיקוד העיקרי של הפגישה היה בטיחות סביבתית."),
+    ("Frequency", "תדירות", "כל כמה זמן משהו קורה (פעם בשעה? פעם בשנה?)", "The ____ of buses increases during rush hour.", "תדירות האוטובוסים עולה בשעות העומס."),
+    ("frequent", "תדיר, תכוף", "משהו שקורה לעיתים קרובות מאוד", "She is a ____ visitor to the local library.", "היא מבקרת תכופה בספרייה המקומית."),
+    ("fresh", "טרי, רענן, חצוף", "פרש – לחם חם מהתנור או אוויר נקי בבוקר", "Nothing smells better than ____ bread in the morning.", "שום דבר לא מריח טוב יותר מלחם טרי בבוקר."),
+    ("frighten", "להפחיד", "לגרום למישהו לקפוץ מבהלה (Fright = פחד)", "Loud thunder can easily ____ small dogs.", "רעמים חזקים עלולים להפחיד בקלות כלבים קטנים."),
+    ("gain", "להרוויח, להשיג", "לצבור ניסיון, משקל או יתרון", "Volunteering is a great way to ____ valuable work experience.", "התנדבות היא דרך מצוינת להשיג ניסיון עבודה יקר ערך."),
+    ("generate", "ליצור, לחולל", "גנרטור – מכונה שמייצרת חשמל", "Wind turbines ____ clean electricity from the wind.", "טורבינות רוח מייצרות חשמל נקי מהרוח."),
+    ("guidance", "הנחיה, הכוונה, הנהגה", "Guide = מדריך; העזרה שהמדריך נותן", "Under her coach's ____, she won the gold medal.", "תחת הנחיית המאמנת שלה, היא זכתה במדליית הזהב."),
+    ("hopeful", "מלא תקווה", "Hope (תקווה) + Full (מלא)", "Despite the rain, we remain ____ that the picnic will happen.", "למרות הגשם, אנחנו נשארים מלאי תקווה שהפיקניק יתקיים."),
+    ("hopefully", "בתקווה", "הלוואי ש..., בתקווה שדברים יסתדרו", "____, we will finish the project before Friday.", "בתקווה, נסיים את הפרויקט לפני יום שישי."),
+    ("ideal", "אידיאלי, מושלם", "אידיאל – בדיוק מה שחלמת עליו", "Spring is the ____ season for hiking in the desert.", "האביב הוא העונה האידיאלית לטיולים במדבר."),
+    ("illness", "חולי, מחלה", "Ill (חולה) + ness = מצב של מחלה", "He missed three days of school due to a sudden ____.", "הוא הפסיד שלושה ימי לימודים עקב מחלה פתאומית."),
+    ("illustrate", "להדגים, להמחיש; לאייר", "לצייר איור או לתת דוגמה שמבהירה הכל", "The teacher used a diagram to ____ how the heart works.", "המורה השתמשה בתרשים כדי להמחיש איך הלב עובד."),
+    ("illustration", "איור, הדגמה, המחשה", "אילוסטרציה – ציור בתוך ספר", "The children's book is full of colorful ____s.", "ספר הילדים מלא באיורים צבעוניים."),
+    ("image", "דמות, תמונה", "אימג' – תמונה ויזואלית או תדמית", "The satellite sent a clear ____ of the Earth from space.", "הלוויין שלח תמונה ברורה של כדור הארץ מהחלל."),
+    ("in actual fact", "למעשה", "כשמגלים את האמת שבפועל מאחורי הסיפור", "He looks strict, but ____ he is very kind and funny.", "הוא נראה קפדן, אבל למעשה הוא מאוד אדיב ומצחיק."),
+    ("in connection with", "בקשר ל", "Connect = לחבר; בהקשר של הנושא הזה", "Police want to speak to him ____ the accident.", "המשטרה רוצה לדבר איתו בקשר לתאונה."),
+    ("in terms of", "במונחים של, מבחינת", "כשמודדים משהו לפי קריטריון מסוים", "____ price, this laptop is the best choice for students.", "מבחינת מחיר, המחשב הנייד הזה הוא הבחירה הטובה ביותר לסטודנטים."),
+    ("in that case", "במקרה הזה", "אם ככה המצב, אז...", "You forgot your umbrella? ____, you can borrow mine.", "שכחת את המטרייה שלך? במקרה הזה, את יכולה לשאול את שלי."),
+    ("in the meantime, meanwhile", "בינתיים", "בזמן שמחכים למשהו אחר שיקרה", "Dinner will be ready in twenty minutes; ____, have an apple.", "ארוחת הערב תהיה מוכנה בעוד עשרים דקות; בינתיים, קחי תפוח."),
+    ("initial", "התחלתי, ראשוני", "האות הראשונה או הצעד הראשון ממש", "My ____ reaction to the news was complete surprise.", "התגובה הראשונית שלי לחדשות הייתה הפתעה מוחלטת."),
+    ("initially", "בהתחלה", "בשלב הראשון, לפני שהדברים השתנו", "____, the plan seemed too difficult, but we succeeded.", "בהתחלה, התוכנית נראתה קשה מדי, אבל הצלחנו."),
+    ("instruction", "הוראה", "הנחיה שמסבירה מה לעשות שלב אחר שלב", "Read every ____ carefully before starting the test.", "קראי כל הוראה בעיון לפני תחילת המבחן."),
+    ("interest", "עניין, ריבית", "אינטרס – משהו שמסקרן אותך (וגם ריבית בבנק)", "She has a strong ____ in astronomy and space travel.", "יש לה עניין רב באסטרונומיה ומסעות בחלל."),
+    ("interested in", "מעוניין ב", "תמיד הולך עם in! סקרן לגבי משהו", "Are you ____ joining our robotics club this year?", "האם את מעוניינת להצטרף למועדון הרובוטיקה שלנו השנה?"),
+    ("introduce", "להציג, לערוך היכרות", "להגיד 'נעים מאוד, תכירו את...'", "Let me ____ you to my cousin from Haifa.", "הרשי לי להציג בפנייך את בן דודי מחיפה."),
+    ("invest", "להשקיע", "לשים כסף, זמן או מאמץ כדי לקבל תוצאה בעתיד", "It is smart to ____ time in learning a second language.", "חכם להשקיע זמן בלימוד שפה שנייה."),
+    ("investigate", "לחקור, לבדוק, לבחון", "בלש שמחפש רמזים בזירת האירוע", "Scientists ____ how climate change affects polar bears.", "מדענים חוקרים כיצד שינוי האקלים משפיע על דובי קוטב."),
+    ("investigation", "חקירה", "תהליך הבדיקה המעמיק של המשטרה או מדענים", "The police opened an ____ into the mysterious theft.", "המשטרה פתחה בחקירה בנוגע לגניבה המסתורית."),
+    ("investigator", "חוקר", "האדם שמבצע את החקירה", "The ____ found an important clue near the window.", "החוקר מצא רמז חשוב ליד החלון."),
+    ("investment", "השקעה", "הכסף או המאמץ שהושקעו", "Buying solar panels is a good long-term ____.", "קניית פאנלים סולאריים היא השקעה טובה לטווח ארוך."),
+    ("investor", "משקיע", "אדם או חברה שמשקיעים כסף במיזם", "The startup is looking for an ____ to help expand the business.", "הסטארט-אפ מחפש משקיע שיעזור להרחיב את העסק."),
+    ("just about", "כמעט, פחות או יותר", "ממש על הקשקש, כמעט לגמרי", "Hold on, I am ____ finished packing my suitcase.", "חכי רגע, אני כמעט סיימתי לארוז את המזוודה שלי."),
+    ("keep on doing something", "להמשיך לעשות משהו", "Keep on = להתמיד ולא לעצור", "Even when it gets hard, ____ practicing and you will improve.", "גם כשנהיה קשה, תמשיכי להתאמן ותשתפרי."),
+    ("kind of", "סוג של", "קיינד אוף – בערך, סוג מסוים של", "What ____ music do you like to listen to while studying?", "איזה סוג של מוזיקה את אוהבת לשמוע בזמן הלימודים?"),
+    ("knowledge", "ידע", "Know (לדעת) – כל מה שצברת בראש (ה-k שקטה)", "Reading books is a wonderful way to expand your ____.", "קריאת ספרים היא דרך נפלאה להרחיב את הידע שלך."),
+    ("lack", "לחסור", "מחסור – כשמשהו חסר ואין מספיק ממנו", "The plants died because of a ____ of water.", "הצמחים מתו בגלל מחסור במים."),
+    ("landscape", "נוף", "תמונה לרוחב של הרים, שדות וטבע", "From the top of the hill, we admired the desert ____.", "מראש הגבעה התפעלנו מנוף המדבר."),
+    ("likely", "סביר להניח", "Like = דומה ל; סיכוי גבוה שזה יקרה", "Take a jacket, because it is ____ to get cold tonight.", "קחי ז'קט, כי סביר להניח שיהיה קר הלילה."),
+    ("limitation", "מגבלה, הגבלה", "Limit = גבול; מה שעוצר או מגביל אותנו", "Every computer program has some technical ____s.", "לכל תוכנת מחשב יש כמה מגבלות טכניות."),
+    ("limited", "מוגבל", "מהדורה מוגבלת (Limited Edition) – כמות קטנה", "Hurry up! Tickets for the concert are ____.", "מהרו! הכרטיסים להופעה מוגבלים."),
+    ("little", "קצת, מעט", "סטיוארט ליטל – עכבר קטן", "Add just a ____ salt to the soup.", "הוסיפי רק מעט מלח למרק."),
+    ("low", "נמוך", "לואו באטרי (Low Battery) – סוללה נמוכה", "The airplane flew very ____ over the ocean.", "המטוס טס נמוך מאוד מעל האוקיינוס."),
+    ("material", "חומר, בד", "מטריאל – חומר גלם לבנייה או לתפירה", "Cotton is a soft and breathable ____ for summer clothes.", "כותנה היא חומר רך ונושם לבגדי קיץ."),
+    ("mean", "להתכוון, מרושע", "גם 'למה התכוונת?' וגם 'ילד מרושע'", "What does this new word ____ in Hebrew?", "מה המשמעות של המילה החדשה הזו בעברית?"),
+    ("meaning", "משמעות, פירוש", "התוכן והרעיון שמאחורי המילה", "You can guess the ____ of the word from the sentence.", "את יכולה לנחש את המשמעות של המילה מתוך המשפט."),
+    ("means", "אמצעים", "הדרך או הכלי שבאמצעותו משיגים מטרה", "Email is a fast ____ of communication.", "אימייל הוא אמצעי תקשורת מהיר."),
+    ("measure", "למדוד, מידה", "לקחת סרגל או סרט מידה ולבדוק אורך", "Use a ruler to ____ the width of the notebook.", "השתמשי בסרגל כדי למדוד את רוחב המחברת."),
+    ("mention", "לציין, להזכיר", "להגיד משהו בקצרה תוך כדי שיחה", "Did she ____ what time the party starts tonight?", "היא ציינה באיזו שעה המסיבה מתחילה הלילה?"),
+    ("misunderstand", "להבין לא נכון", "Mis (טעות) + Understand (להבין)", "Please listen carefully so you don't ____ the question.", "בבקשה הקשיבי היטב כדי שלא תביני לא נכון את השאלה."),
+    ("more or less", "פחות או יותר", "More (יותר) or Less (פחות) = בערך", "The drive from Beer Sheva to Tel Aviv takes ____ an hour and a half.", "הנסיעה מבאר שבע לתל אביב לוקחת פחות או יותר שעה וחצי."),
+    ("naturally", "באופן טבעי", "Nature (טבע) – בלי מאמץ מלאכותי", "She is ____ gifted at painting and drawing.", "היא מוכשרת באופן טבעי בציור וברישום."),
+    ("nature", "טבע", "העצים, החיות והעולם שמסביבנו", "Spending time in ____ helps clear your mind.", "בילוי בטבע עוזר לנקות את הראש."),
+    ("necessarily", "בהכרח", "Necessary = הכרחי; לא תמיד זה מחויב המציאות", "Expensive clothes are not ____ better quality.", "בגדים יקרים הם לא בהכרח באיכות טובה יותר."),
+    ("nevertheless", "אף על פי כן", "מילה מרשימה שאומרת: למרות הכל, בכל זאת", "The math test was very hard; ____, she got a 95.", "המבחן במתמטיקה היה קשה מאוד; אף על פי כן, היא קיבלה 95."),
+    ("not at all", "בכלל לא", "תשובה מנומסת ל'תודה' או חיזוק של 'אפס אחוז'", "I am ____ tired; let's keep walking!", "אני בכלל לא עייפה; בואי נמשיך ללכת!"),
+    ("notice", "הודעה, להבחין", "לשים לב למשהו שקפץ לך לעין", "Did you ____ that she got a new haircut?", "הבחנת שהיא עשתה תספורת חדשה?"),
+    ("objective", "מטרה, תכלית, אובייקטיבי", "היעד שאליו מכוונים (וגם שיפוט הוגן בלי דעה קדומה)", "Our main ____ today is to finish all the vocabulary cards.", "המטרה העיקרית שלנו היום היא לסיים את כל כרטיסיות המילים."),
+    ("occasional", "מדי פעם, מקרי", "Occasion = אירוע; קורה רק בהזדמנויות מסוימות", "He enjoys an ____ piece of dark chocolate after dinner.", "הוא נהנה מחתיכת שוקולד מריר מדי פעם אחרי ארוחת הערב."),
+    ("occasionally", "מדי פעם, לפעמים", "לא כל יום, רק לפעמים", "We ____ go to the cinema on Friday nights.", "אנחנו הולכים מדי פעם לקולנוע בימי שישי בערב."),
+    ("official", "רשמי", "אופישל – עם חותמת רשמית של המדינה או המנהל", "The school published the ____ exam schedule today.", "בית הספר פרסם היום את לוח המבחנים הרשמי."),
+    ("old-fashioned", "מיושן", "אופנה (Fashion) ישנה (Old) – של פעם", "My grandfather still prefers using an ____ paper map.", "סבא שלי עדיין מעדיף להשתמש במפת נייר מיושנת."),
+    ("on average", "בממוצע", "כשמחשבים את הנתון הרגיל ליום או לאדם", "____, teenagers need about eight to nine hours of sleep.", "בממוצע, בני נוער זקוקים לכ-8 עד 9 שעות שינה."),
+    ("on the one hand, on the other hand", "מצד אחד... מצד שני", "שתי ידיים – מציגים יתרון אחד וחיסרון אחד", "____, living in the city is convenient; ____, it is noisy.", "מצד אחד, לגור בעיר זה נוח; מצד שני, זה רועש."),
+    ("once", "פעם", "Once upon a time – פעם אחת מזמן", "I have only been to Paris ____ in my life.", "הייתי בפריז רק פעם אחת בחיי."),
+    ("others", "אחרים", "אנשים או דברים אחרים חוץ מאיתנו", "Some students prefer studying alone, while ____ like groups.", "חלק מהתלמידים מעדיפים ללמוד לבד, בעוד אחרים אוהבים קבוצות."),
+    ("otherwise", "אחרת", "אם לא תעשי את זה, אז...", "Hurry up, ____ we will miss the beginning of the movie.", "תמהרי, אחרת נפספס את תחילת הסרט."),
+    ("out of date", "לא מעודכן", "התאריך (Date) כבר עבר ופג תוקפו", "This travel guidebook is ____; many new roads were built.", "מדריך הטיולים הזה לא מעודכן; נסללו הרבה כבישים חדשים."),
+    ("participate", "להשתתף ב", "להיות חלק (Part) פעיל בפעילות", "Everyone is invited to ____ in the school talent show.", "כולם מוזמנים להשתתף במופע הכישרונות של בית הספר."),
+    ("participant", "משתתף", "אדם שלוקח חלק במשחק או בניסוי", "Each ____ in the race received a bottle of water.", "כל משתתף במירוץ קיבל בקבוק מים."),
+    ("participation", "השתתפות", "עצם ההצטרפות והמעורבות בפעילות", "Thank you for your active ____ in today's discussion.", "תודה על השתתפותך הפעילה בדיון היום."),
+    ("particular", "מסוים", "ספציפי מאוד, אחד מתוך רבים", "Is there any ____ restaurant you want to visit tonight?", "האם יש מסעדה מסוימת שתרצי לבקר בה הלילה?"),
+    ("particularly", "במיוחד", "יותר מכל השאר, באופן מיוחד", "I love all fruits, ____ strawberries and mangoes.", "אני אוהבת את כל הפירות, במיוחד תותים ומנגו."),
+    ("perform", "להופיע, לבצע", "פרפורמנס – לעלות לבמה או לבצע משימה", "The band will ____ their new song live on stage.", "הלהקה תבצע את השיר החדש שלה בהופעה חיה על הבמה."),
+    ("performance", "ביצוע, הופעה", "הצגה על הבמה או רמת הביצוע במבחן", "The actors received loud applause after their amazing ____.", "השחקנים זכו למחיאות כפיים סוערות אחרי ההופעה המדהימה שלהם."),
+    ("personality", "אישיות, אופי", "Person (אדם) – התכונות שעושות אותך מי שאת", "Her warm and friendly ____ makes her easy to talk to.", "האישיות החמה והידידותית שלה הופכת את השיחה איתה לקלה."),
+    ("personally", "באופן אישי", "לדעתי האישית, מנקודת המבט שלי", "____, I think the book is much better than the movie.", "באופן אישי, אני חושבת שהספר הרבה יותר טוב מהסרט."),
+    ("planet", "כוכב לכת", "כדור הארץ, מאדים או שבתאי בחלל", "Earth is the third ____ from the sun.", "כדור הארץ הוא כוכב הלכת השלישי מהשמש."),
+    ("planned", "מתוכנן", "Plan = תוכנית; משהו שכבר תוכנן מראש", "Everything went exactly as ____ for the surprise party.", "הכל התנהל בדיוק כפי שתוכנן עבור מסיבת ההפתעה."),
+    ("planning", "תכנון", "התהליך של הכנת התוכנית לעתיד", "Careful ____ is the key to a successful vacation.", "תכנון קפדני הוא המפתח לחופשה מוצלחת."),
+    ("plant", "צמח", "עציץ ירוק שצריך מים ושמש (וגם מפעל)", "Remember to water the green ____ on the balcony.", "זכרי להשקות את הצמח הירוק שבמרפסת."),
+    ("point of view", "נקודת מבט, השקפה", "הנקודה שממנה את מסתכלת על הסיפור", "Try to see the situation from your friend's ____.", "נסי לראות את המצב מנקודת המבט של חברתך."),
+    ("policy", "מדיניות", "פוליסי – כללים קבועים של בית ספר, חברה או ממשלה", "The school has a strict ____ against using phones in class.", "לבית הספר יש מדיניות קפדנית נגד שימוש בטלפונים בכיתה."),
+    ("pollute", "לזהם", "לפזר עשן, פלסטיק או רעלים בטבע", "Factories must not ____ the river with chemical waste.", "מפעלים חייבים שלא לזהם את הנהר בפסולת כימית."),
+    ("pollution", "זיהום סביבתי", "הלכלוך והעשן שפוגעים באוויר, בים ובאדמה", "Riding bicycles helps reduce air ____ in big cities.", "רכיבה על אופניים עוזרת להפחית זיהום אוויר בערים גדולות."),
+    ("population", "אוכלוסייה", "כמות האנשים שחיים במדינה או בעיר", "The ____ of Israel has grown rapidly over the decades.", "אוכלוסיית ישראל גדלה במהירות במהלך העשורים."),
+    ("prevent", "למנוע", "לעצור משהו רע עוד לפני שהוא קורה", "Wearing a helmet can ____ serious head injuries.", "חבישת קסדה יכולה למנוע פציעות ראש חמורות."),
+    ("Prevention", "מניעה, עיכוב", "הפעולה שמונעת את הבעיה מראש", "Handwashing is important for the ____ of infections.", "שטיפת ידיים חשובה למניעת זיהומים."),
+    ("priority", "עדיפות", "פריוריטי – מה שנמצא בראש הרשימה לפני הכל", "Safety is always our top ____ during school trips.", "בטיחות היא תמיד העדיפות העליונה שלנו בטיולי בית ספר."),
+    ("private", "פרטי/אישי", "פרייבט – שייך רק לך, לא לציבור", "Please knock before entering a ____ room.", "בבקשה תדפקי לפני שאת נכנסת לחדר פרטי."),
+    ("probable", "סביר, הגיוני", "יש סיכוי טוב שזה נכון או יקרה", "Rain is the most ____ cause of the flight delay.", "גשם הוא הסיבה הסבירה ביותר לעיכוב בטיסה."),
+    ("produce", "לייצר", "פרודקשן – להפיק ולייצר מוצרים או פירות", "Bees ____ honey from the nectar of flowers.", "דבורים מייצרות דבש מצוף הפרחים."),
+    ("Producer", "מפיק", "פרודיוסר – האדם שמפיק סרט, שיר או סחורה", "The movie ____ worked for two years to finish the film.", "מפיק הסרט עבד במשך שנתיים כדי לסיים את הסרט."),
+    ("profession", "מקצוע", "קריירה שדורשת לימודים והכשרה (כמו רפואה או הנדסה)", "Teaching is a challenging and rewarding ____.", "הוראה היא מקצוע מאתגר ומתגמל."),
+    ("professional", "מקצועי", "פרופשיונל – ברמה גבוהה כמו של מומחה", "She plays tennis like a ____ athlete.", "היא משחקת טניס כמו ספורטאית מקצועית."),
+    ("proof", "הוכחה, ראיה", "פרוף – עובדה שמוכיחה מעל לכל ספק", "The detective found ____ that the door was locked from inside.", "הבלש מצא הוכחה שהדלת הייתה נעולה מבפנים."),
+    ("proposed", "מוצע", "Propose = להציע; התוכנית שהוצעה לדיון", "The committee will vote on the ____ changes next week.", "הוועדה תצביע על השינויים המוצעים בשבוע הבא."),
+    ("protest", "למחות, מחאה", "פרוטסט – לצאת לרחוב עם שלטים נגד החלטה", "Thousands of citizens joined the peaceful ____ in the square.", "אלפי אזרחים הצטרפו למחאה השקטה בכיכר."),
+    ("provided (that)", "בתנאי ש", "מילת תנאי רשמית במקום 'if'", "You can borrow my bike ____ you return it before dark.", "את יכולה לשאול את האופניים שלי בתנאי שתחזירי אותם לפני החשיכה."),
+    ("public", "ציבור, ציבורי", "פאבליק – פתוח לכל האנשים, ההפך מפרטי", "The new park is open to the ____ free of charge.", "הפארק החדש פתוח לציבור ללא תשלום."),
+    ("publicly", "בפומבי", "מול כולם, לא בסתר", "The mayor ____ thanked the volunteers for their hard work.", "ראש העיר הודה בפומבי למתנדבים על עבודתם הקשה."),
+    ("purpose", "כוונה, מטרה", "הסיבה שבגללה עושים משהו", "The main ____ of this app is to help students learn words.", "המטרה העיקרית של האפליקציה הזו היא לעזור לתלמידים ללמוד מילים."),
+    ("quality", "איכות, תכונה", "קוואליטי – רמת מצוינות גבוהה של מוצר", "This store is famous for selling high-____ leather shoes.", "החנות הזו מפורסמת במכירת נעלי עור באיכות גבוהה."),
+    ("question", "להטיל ספק, שאלה", "גם סימן שאלה וגם לפקפק במשהו", "Scientists always ____ old theories and test new ideas.", "מדענים תמיד מטילים ספק בתיאוריות ישנות ובודקים רעיונות חדשים."),
+    ("questionnaire", "שאלון", "טופס עם רשימת שאלות לסקר", "Please fill out this short ____ about our customer service.", "בבקשה מלאי את השאלון הקצר הזה על שירות הלקוחות שלנו."),
+    ("react", "להגיב, לענות", "ריאקשן – התגובה המיידית שלך למשהו שקרה", "How did your parents ____ when they saw your grades?", "איך ההורים שלך הגיבו כשהם ראו את הציונים שלך?"),
+    ("reaction", "תגובה", "מה שקורה בתגובה לגירוי או לחדשות", "Laughter is a natural ____ to a funny joke.", "צחוק הוא תגובה טבעית לבדיחה מצחיקה."),
+    ("reasonable", "סביר, הגיוני", "Reason = היגיון; מחיר או רעיון שעושים שכל", "The restaurant offers good food at a ____ price.", "המסעדה מציעה אוכל טוב במחיר סביר."),
+    ("reasonably", "באופן הגיוני/סביר", "בצורה מתקבלת על הדעת", "She explained her decision very calmly and ____.", "היא הסבירה את החלטתה ברוגע רב ובאופן הגיוני."),
+    ("recommend", "להמליץ", "רקומנד – להגיד 'כדאי לך לנסות את זה!'", "Can you ____ a good mystery book for the weekend?", "את יכולה להמליץ על ספר מתח טוב לסוף השבוע?"),
+    ("recommendation", "המלצה", "העצה הטובה שקיבלת ממישהו", "We chose this hotel based on a friend's ____.", "בחרנו במלון הזה על סמך המלצה של חברה."),
+    ("recycle", "למחזר", "Re (שוב) + Cycle (מחזור) – פח כתום או כחול", "We always ____ plastic bottles, paper, and glass.", "אנחנו תמיד ממחזרים בקבוקי פלסטיק, נייר וזכוכית."),
+    ("regard", "להתייחס, להחשיב", "לראות מישהו או משהו בצורה מסוימת", "Many people ____ him as the greatest player of all time.", "אנשים רבים מחשיבים אותו לשחקן הגדול בכל הזמנים."),
+    ("regardless", "למרות, ללא קשר", "בלי להתחשב במכשולים שמסביב", "They continued the game ____ of the light rain.", "הם המשיכו את המשחק ללא קשר לגשם הקל."),
+    ("regarding", "בנוגע ל", "מילה רשמית לפתיחת נושא במכתב או במייל", "I am writing to you ____ the job opening in your company.", "אני כותבת לך בנוגע למשרה הפנויה בחברה שלכם."),
+    ("region", "אזור", "חבל ארץ גיאוגרפי (כמו הנגב או הגליל)", "The Negev ____ covers more than half of Israel.", "אזור הנגב מכסה יותר ממחצית משטחה של ישראל."),
+    ("regional", "אזורי", "ששייך לאזור מסוים", "Our school team won the ____ basketball championship.", "נבחרת בית הספר שלנו זכתה באליפות הכדורסל האזורית."),
+    ("regular", "רגיל", "רגולר – שגרתי, קבוע, בגודל רגיל", "Drinking water should be a ____ part of your routine.", "שתיית מים צריכה להיות חלק קבוע מהשגרה שלך."),
+    ("reliable", "אמין", "Rely (לסמוך) + Able (אפשר) = שאפשר לסמוך עליו", "An old car may not be ____ for a long road trip.", "מכונית ישנה עלולה שלא להיות אמינה לנסיעה ארוכה."),
+    ("rely on", "לסמוך על", "להישען על חבר טוב שתמיד יהיה שם", "You can always ____ your best friend for honest advice.", "את תמיד יכולה לסמוך על החברה הכי טובה שלך לעצה כנה."),
+    ("request", "לבקש, בקשה", "ריקווסט – פנייה מנומסת לקבל משהו", "Guests can ____ extra towels at the hotel reception.", "אורחים יכולים לבקש מגבות נוספות בקבלת המלון."),
+    ("research", "לחקור, מחקר", "ריסרץ' – חיפוש ובדיקה מדעית מעמיקה", "Scientists are doing ____ to find a cure for the disease.", "מדענים עורכים מחקר כדי למצוא תרופה למחלה."),
+    ("researcher", "חוקר", "המדען שמבצע את המחקר במעבדה", "The ____ spent five years studying marine life.", "החוקרת בילתה חמש שנים בחקר החיים הימיים."),
+    ("result", "תוצאה", "ריזאלט – הציון או התוצאה בסוף התהליך", "Hard work usually leads to a positive ____.", "עבודה קשה מובילה בדרך כלל לתוצאה חיובית."),
+    ("resulting", "שנגרם מ", "התוצאה שנובעת מהאירוע הקודם", "The storm and the ____ power outage lasted three hours.", "הסופה והפסקת החשמל שנגרמה ממנה נמשכו שלוש שעות."),
+    ("review", "ביקורת, לחזור על", "Re (שוב) + View (מבט) = לעבור שוב על החומר", "Before the exam, let's ____ all the grammar rules.", "לפני המבחן, בואי נחזור על כל כללי הדקדוק."),
+    ("revise", "לתקן, לשפר", "לערוך מחדש טקסט כדי שיהיה מדויק יותר", "Always ____ your essay to fix spelling mistakes.", "תמיד תקני ושפרי את החיבור שלך כדי לתקן שגיאות כתיב."),
+    ("risk", "סיכון, לסכן", "ריסק – לקחת סיכון שאולי ייכשל", "Firefighters ____ their lives every day to save others.", "כבאים מסכנים את חייהם בכל יום כדי להציל אחרים."),
+    ("run out of", "נגמר", "רצת ורצת עד שנגמר הדלק או החלב", "Oh no, we ____ milk, so I can't make coffee.", "אוי לא, נגמר לנו החלב, אז אני לא יכולה להכין קפה."),
+    ("rural", "כפרי", "שייך לכפר, למושב ולשטחים הפתוחים (ההפך מ-Urban)", "Life in a ____ village is much quieter than in a big city.", "החיים בכפר כפרי שקטים הרבה יותר מאשר בעיר גדולה."),
+    ("salary", "משכורת", "השכר החודשי שמקבלים בעבודה", "She got a new job with a much higher monthly ____.", "היא קיבלה עבודה חדשה עם משכורת חודשית גבוהה בהרבה."),
+    ("sample", "לדגום, דוגמה, מדגם", "סמפל – דוגמית קטנה שמייצגת את השלם", "The nurse took a small blood ____ for the lab test.", "האחות לקחה דגימת דם קטנה לבדיקת המעבדה."),
+    ("seldom", "לעיתים רחוקות", "כמעט אף פעם לא – נדיר מאוד", "It ____ snows in Beer Sheva during the winter.", "לעיתים רחוקות יורד שלג בבאר שבע במהלך החורף."),
+    ("sense", "לחוש, להרגיש, חוש, הרגשה", "חמשת החושים או 'היגיון בריא' (Common sense)", "Dogs have an amazing ____ of smell.", "לכלבים יש חוש ריח מדהים."),
+    ("set up", "להקים", "סט-אפ – להרכיב אוהל, עסק או מערכת", "It took us twenty minutes to ____ the tent at the campsite.", "לקח לנו עשרים דקות להקים את האוהל באתר הקמפינג."),
+    ("significant", "משמעותי", "חשוב, גדול ובעל השפעה ברורה", "There has been a ____ improvement in her English grades.", "חל שיפור משמעותי בציונים שלה באנגלית."),
+    ("skilled", "מוכשר", "Skill = מיומנות; בעל כישרון וניסיון רב", "The ____ carpenter built a beautiful wooden table.", "הנגר המוכשר בנה שולחן עץ יפהפה."),
+    ("slight", "מעט", "קל, קטן וכמעט לא מורגש", "There is a ____ chance of rain later this evening.", "יש סיכוי קל לגשם מאוחר יותר הערב."),
+    ("specialist", "מומחה", "ספיישל – רופא או איש מקצוע שמתמחה בתחום אחד", "You should see a skin ____ about that rash.", "כדאי שתראי מומחה עור לגבי הפריחה הזו."),
+    ("specific", "מסוים", "ספציפי – מדויק ומוגדר היטב", "Can you give me a ____ example of what you mean?", "את יכולה לתת לי דוגמה ספציפית למה שאת מתכוונת?"),
+    ("still", "עדיין", "עוד לא נגמר, ממשיך גם עכשיו", "Even at midnight, she was ____ awake reading her book.", "אפילו בחצות, היא הייתה עדיין ערה וקראה את הספר שלה."),
+    ("structure", "מבנה", "השלד והצורה של בניין, משפט או מולקולה", "The Eiffel Tower has a famous iron ____.", "למגדל אייפל יש מבנה ברזל מפורסם."),
+    ("study", "מחקר, לחקור", "ללמוד לעומק או מחקר מדעי", "A recent ____ shows that sleep improves memory.", "מחקר שנערך לאחרונה מראה ששינה משפרת את הזיכרון."),
+    ("supposed", "אמור ל", "מה שמצפים ממך לעשות לפי הכללים", "We are ____ to hand in the assignment by Monday.", "אנחנו אמורים להגיש את המטלה עד יום שני."),
+    ("surface", "פני השטח", "השכבה העליונה של השולחן, המים או כדור הארץ", "Leaves floated on the ____ of the calm lake.", "עלים צפו על פני השטח של האגם השקט."),
+    ("take advantage of", "לנצל", "להפיק את המקסימום מהזדמנות טובה", "Let's ____ the sunny weather and go to the park.", "בואי ננצל את מזג האוויר השמשי ונלך לפארק."),
+    ("thanks to", "הודות ל..", "תודה ל... שבזכותו זה הצליח", "____ your help, we finished painting the room early.", "הודות לעזרתך, סיימנו לצבוע את החדר מוקדם."),
+    ("transport", "תחבורה", "טרנספורט – רכבות, אוטובוסים והובלה ממקום למקום", "Public ____ is a convenient way to travel around London.", "תחבורה ציבורית היא דרך נוחה להתנייד ברחבי לונדון."),
+    ("trash", "זבל", "טראש – אשפה שזורקים לפח", "Please throw the empty wrappers into the ____ bin.", "בבקשה זרקי את העטיפות הריקות לפח האשפה."),
+    ("treatment", "טיפול, יחס", "טריט – טיפול רפואי או הדרך שבה מתייחסים אלייך", "The injured bird received gentle ____ at the clinic.", "הציפור הפצועה קיבלה טיפול עדין במרפאה."),
+    ("unfortunately", "לרוע המזל", "Un (שלילה) + Fortune (מזל) = חבל ש...", "____, the concert was canceled due to the storm.", "לרוע המזל, ההופעה בוטלה בגלל הסופה."),
+    ("unhealthy", "לא בריא", "Un (לא) + Healthy (בריא)", "Eating too much fast food is ____ for your body.", "אכילת יותר מדי מזון מהיר היא לא בריאה לגוף שלך."),
+    ("unique", "ייחודי", "יוניק – יחיד במינו שאין עוד כמותו", "Every snowflake has a ____ shape.", "לכל פתית שלג יש צורה ייחודית."),
+    ("united", "מאוחד", "יונייטד – מחוברים יחד כקבוצה אחת", "The team stayed ____ even after losing the first match.", "הקבוצה נשארה מאוחדת גם לאחר שהפסידה במשחק הראשון."),
+    ("universe", "יקום, עולם", "יוניברס – כל הכוכבים, הגלקסיות והחלל", "There are billions of galaxies in the ____.", "יש מיליארדי גלקסיות ביקום."),
+    ("unknown", "לא ידוע", "Un (לא) + Known (ידוע)", "The author of this ancient poem remains ____.", "מחבר השיר העתיק הזה נותר לא ידוע."),
+    ("unlike", "שלא כמו, בניגוד ל", "Un (הפוך) + Like (כמו)", "____ his brother, Tom loves spicy food.", "בניגוד לאחיו, תום אוהב אוכל חריף."),
+    ("unlikely", "לא סביר", "Un (לא) + Likely (סביר) = סיכוי נמוך מאוד", "It is ____ that it will snow in July.", "לא סביר שיירד שלג ביולי."),
+    ("urban", "עירוני", "אורבני – שייך לעיר הגדולה (ההפך מ-Rural)", "Many young people enjoy the fast pace of ____ life.", "צעירים רבים נהנים מהקצב המהיר של החיים העירוניים."),
+    ("vary", "להשתנות, להיות מגוון", "וריאציה – לא הכל אותו דבר, יש גיוון", "Prices of hotels ____ depending on the season.", "מחירי המלונות משתנים בהתאם לעונה."),
+    ("view", "נוף", "ויו – מה שרואים מהחלון או מהמרפסת", "Our hotel room had a breathtaking ____ of the sea.", "לחדר המלון שלנו היה נוף עוצר נשימה של הים."),
+    ("visible", "נראה לעין", "ויזואלי – שאפשר לראות בעיניים", "The stars are clearly ____ in the desert at night.", "הכוכבים נראים לעין בבירור במדבר בלילה."),
+    ("vision", "ראייה, חזון", "ויז'ן – יכולת הראייה או חלום לעתיד", "Wearing glasses improved his ____ immediately.", "הרכבת משקפיים שיפרה את הראייה שלו מיד."),
+    ("whom", "מי, ש", "מילת קישור רשמית לאנשים (למי, את מי)", "The woman to ____ I spoke on the phone was very helpful.", "האישה שאיתה דיברתי בטלפון הייתה מאוד עוזרת."),
+    ("wildlife", "חיות בר, טבע", "חיים פראיים בטבע – חיות וצמחים חופשיים", "Africa is famous for its rich and diverse ____.", "אפריקה מפורסמת בחיות הבר העשירות והמגוונות שלה."),
+    ("within", "בתוך", "בגבולות הזמן או המקום (תוך 5 דקות)", "You will receive an answer ____ twenty-four hours.", "תקבלי תשובה בתוך עשרים וארבע שעות."),
+    ("worthwhile", "כדאי, משתלם", "Worth (שווה) + While (זמן) = שווה את הזמן והמאמץ", "Learning a new skill is always a ____ effort.", "לימוד מיומנות חדשה הוא תמיד מאמץ כדאי.")
+]
+
+# Assign icons/emojis by thematic hints or general learning icons
+icons = [
+    "➕", "🚀", "🎓", "📢", "🧩", "🔬", "🧪", "✨", "🪞", "🧭",
+    "🔗", "📏", "⚖️", "🛡️", "⏪", "💪", "🏔️", "🍀", "🔄", "🏷️",
+    "🎨", "💬", "🌍", "🧶", "🤯", "😟", "🤔", "📩", "📚", "🌦️",
+    "📋", "⚡", "➡️", "💎", "🧗", "🎬", "🗣️", "📝", "⏱️", "📍",
+    "🎯", "🪧", "✏️", "👗", "💥", "🏙️", "🌱", "📈", "🤷", "🌪️",
+    "🔭", "👎", "❓", "💧", "🏫", "🎓", "👩‍🏫", "⚙️", "⚡", "🏃‍♀️",
+    "🖍️", "🔦", "🎉", "😊", "📄", "💡", "🌧️", "🌦️", "🏆", "🎯",
+    "🤏", "🌌", "👣", "🌟", "📱", "💌", "👤", "🧠", "💰", "💳",
+    "📊", "🧘", "🤸", "🌊", "🤒", "🔍", "🎯", "🔁", "📆", "🥖",
+    "👻", "🏅", "🔌", "🧭", "🌈", "🤞", "✨", "🤒", "🖌️", "🖼️",
+    "📸", "🕵️", "🔗", "📐", "☂️", "⏳", "1️⃣", "🚦", "📖", "💡",
+    "🤩", "🤝", "🌱", "🔎", "🕵️‍♀️", "🔦", "📈", "💼", "🏁", "🔁",
+    "🗂️", "🧠", "🏜️", "🏞️", "🎲", "🚧", "🎟️", "🐭", "🪫", "🧵",
+    "💭", "📖", "🛠️", "📏", "🗣️", "🙉", "⚖️", "🌿", "🦋", "❓",
+    "🙅", "👀", "🎯", "🍫", "🍿", "🏛️", "📻", "📊", "⚖️", "1️⃣",
+    "👥", "⏰", "📅", "🙋", "🏃", "👏", "🎯", "⭐", "🎤", "🎭",
+    "😊", "🗣️", "🪐", "🗓️", "🗺️", "🪴", "👁️", "📜", "🏭", "🌫️",
+    "👥", "🛑", "🛡️", "🔝", "🔒", "🎲", "🏭", "🎬", "👩‍⚕️", "💼",
+    "🔍", "📝", "📣", "🤝", "🏛️", "📢", "🎯", "💎", "❓", "📋",
+    "😲", "💬", "🧠", "🗣️", "👍", "⭐", "♻️", "👀", "🌧️", "📧",
+    "🗺️", "📍", "📅", "🤝", "❤️", "🙏", "🔬", "👩‍🔬", "🏆", "⚡",
+    "🔁", "✍️", "⚠️", "🥛", "🏡", "💵", "🧪", "❄️", "👃", "⛺",
+    "🌟", "🛠️", "🤏", "🩺", "🎯", "⏳", "🏗️", "📖", "📌", "🌊",
+    "☀️", "🙌", "🚆", "🗑️", "🩹", "☔", "🍔", "🦄", "🤝", "🌌",
+    "❔", "🔀", "🚫", "🏙️", "🎨", "🪟", "👁️", "👓", "👤", "🦁",
+    "⌛", "🏆"
+]
+
+data_list = []
+for idx, (en, he, assoc, sent_en, sent_he) in enumerate(words_raw):
+    icon = icons[idx % len(icons)]
+    data_list.append({
+        "id": idx,
+        "en": en,
+        "he": he,
+        "assoc": assoc,
+        "sentEn": sent_en,
+        "sentHe": sent_he,
+        "icon": icon
+    })
+
+json_data = json.dumps(data_list, ensure_ascii=False)
+
+html_template = f"""<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordSpark ✨ | מסע למידת מילים באנגלית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Heebo:wght@400;500;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {{
+      --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #f3e7ff 50%, #e3f2fd 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --primary: #6c5ce7;
+      --primary-dark: #5649c0;
+      --secondary: #00cec9;
+      --accent-pink: #fd79a8;
+      --accent-amber: #fdcb6e;
+      --accent-orange: #e17055;
+      --success: #00b894;
+      --danger: #d63031;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --shadow-soft: 0 12px 32px rgba(108, 92, 231, 0.12);
+      --shadow-hover: 0 16px 36px rgba(108, 92, 231, 0.2);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }}
+
+    * {{
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }}
+
+    body {{
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding-bottom: 50px;
+      overflow-x: hidden;
+    }}
+
+    .en-text {{
+      font-family: 'Poppins', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }}
+
+    /* Header */
+    header {{
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(108, 92, 231, 0.12);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }}
+
+    .header-inner {{
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+
+    .brand {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }}
+
+    .brand-logo {{
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent-pink));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 14px rgba(108, 92, 231, 0.3);
+    }}
+
+    .brand h1 {{
+      font-family: 'Fredoka', 'Heebo', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--primary), #e84393);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }}
+
+    .stats-bar {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
+
+    .stat-pill {{
+      background: #fff;
+      border: 1px solid rgba(108, 92, 231, 0.15);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }}
+
+    .stat-pill.focus-pill {{
+      background: #fff5f5;
+      border-color: #fab1a0;
+      color: #d63031;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }}
+
+    .stat-pill.focus-pill:hover {{
+      transform: scale(1.04);
+    }}
+
+    .stat-pill.mastered-pill {{
+      background: #ebfaf5;
+      border-color: #55efc4;
+      color: #00896b;
+    }}
+
+    /* Container */
+    .container {{
+      max-width: 860px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }}
+
+    /* Deck & Mode Selector Card */
+    .control-panel {{
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }}
+
+    .deck-select-group {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
+
+    .deck-select-group label {{
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.98rem;
+    }}
+
+    select.deck-dropdown {{
+      font-family: 'Heebo', sans-serif;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #dfe6e9;
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }}
+
+    select.deck-dropdown:focus {{
+      border-color: var(--primary);
+    }}
+
+    .btn-focus-mode {{
+      background: linear-gradient(135deg, #ff7675, #e84393);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'Heebo', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(232, 67, 147, 0.28);
+      transition: all 0.2s;
+    }}
+
+    .btn-focus-mode:hover {{
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(232, 67, 147, 0.36);
+    }}
+
+    .btn-focus-mode.active {{
+      outline: 3px solid #ffeaa7;
+    }}
+
+    /* Stage Stepper */
+    .stepper {{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }}
+
+    .step-btn {{
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Heebo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }}
+
+    .step-btn:hover {{
+      background: #fff;
+      transform: translateY(-2px);
+    }}
+
+    .step-btn.active {{
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(108, 92, 231, 0.18);
+    }}
+
+    .step-btn .step-icon {{
+      font-size: 1.35rem;
+    }}
+
+    .step-btn .step-title {{
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }}
+
+    .step-btn.active .step-title {{
+      color: var(--primary);
+    }}
+
+    /* Main Stage Card */
+    .stage-card {{
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #fff;
+      position: relative;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.35s ease;
+    }}
+
+    @keyframes fadeIn {{
+      from {{ opacity: 0; transform: translateY(10px); }}
+      to {{ opacity: 1; transform: translateY(0); }}
+    }}
+
+    .stage-header {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #f1f2f6;
+    }}
+
+    .stage-badge {{
+      background: rgba(108, 92, 231, 0.1);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }}
+
+    .progress-text {{
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }}
+
+    /* Progress Bar */
+    .progress-track {{
+      width: 100%;
+      height: 8px;
+      background: #dfe6e9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }}
+
+    .progress-fill {{
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }}
+
+    /* Stage 0: Triage Game */
+    .triage-box {{
+      text-align: center;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }}
+
+    .triage-hint {{
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 480px;
+    }}
+
+    .triage-word-card {{
+      background: linear-gradient(145deg, #ffffff, #f8f7ff);
+      border: 2px solid rgba(108, 92, 231, 0.18);
+      border-radius: 22px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 25px rgba(108, 92, 231, 0.1);
+      position: relative;
+      transition: transform 0.25s;
+    }}
+
+    .triage-word {{
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }}
+
+    .audio-btn {{
+      background: #f1f2f6;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      color: var(--primary);
+    }}
+
+    .audio-btn:hover {{
+      background: var(--primary);
+      color: #fff;
+      transform: scale(1.1);
+    }}
+
+    .triage-actions {{
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 8px;
+    }}
+
+    .btn-choice-big {{
+      flex: 1;
+      min-width: 170px;
+      max-width: 220px;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 18px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }}
+
+    .btn-know {{
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: white;
+      box-shadow: 0 6px 18px rgba(0, 184, 148, 0.28);
+    }}
+
+    .btn-know:hover {{
+      transform: translateY(-3px);
+    }}
+
+    .btn-pause {{
+      background: linear-gradient(135deg, #ff7675, #e17055);
+      color: white;
+      box-shadow: 0 6px 18px rgba(225, 112, 85, 0.28);
+    }}
+
+    .btn-pause:hover {{
+      transform: translateY(-3px);
+    }}
+
+    /* Stage 1: Flashcards */
+    .flashcard-controls-top {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }}
+
+    .toggle-auto {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8f9fa;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #dfe6e9;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      user-select: none;
+    }}
+
+    .toggle-auto.on {{
+      background: #e8f8f5;
+      border-color: #00b894;
+      color: #00896b;
+    }}
+
+    .auto-bar {{
+      height: 4px;
+      background: var(--secondary);
+      width: 0%;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      transition: width 0.1s linear;
+    }}
+
+    .flashcard-main {{
+      background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
+      border: 2px solid rgba(108, 92, 231, 0.18);
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(108, 92, 231, 0.08);
+    }}
+
+    .flashcard-main.is-hard {{
+      border-color: #ff7675;
+      background: linear-gradient(160deg, #ffffff 0%, #fff5f5 100%);
+    }}
+
+    .hard-ribbon {{
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #ff7675;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }}
+
+    .card-emoji {{
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: bounceIn 0.4s ease;
+    }}
+
+    @keyframes bounceIn {{
+      0% {{ transform: scale(0.7); opacity: 0; }}
+      70% {{ transform: scale(1.08); }}
+      100% {{ transform: scale(1); opacity: 1; }}
+    }}
+
+    .card-word-row {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }}
+
+    .card-word {{
+      font-size: 2.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }}
+
+    .card-meaning {{
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #2d3436;
+      margin-bottom: 16px;
+    }}
+
+    .assoc-box {{
+      background: #fff9db;
+      border: 1px dashed #f59f00;
+      border-radius: 16px;
+      padding: 14px 18px;
+      max-width: 540px;
+      margin: 0 auto 16px auto;
+      font-size: 1rem;
+      color: #5c4300;
+      line-height: 1.5;
+    }}
+
+    .assoc-label {{
+      font-weight: 800;
+      color: #d9480f;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.88rem;
+    }}
+
+    .card-status-actions {{
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }}
+
+    .btn-tag {{
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #dfe6e9;
+      background: #fff;
+      font-family: 'Heebo', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }}
+
+    .btn-tag.mark-hard.active {{
+      background: #ff7675;
+      border-color: #ff7675;
+      color: white;
+    }}
+
+    .btn-tag.mark-mastered.active {{
+      background: #00b894;
+      border-color: #00b894;
+      color: white;
+    }}
+
+    .nav-row {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      gap: 12px;
+    }}
+
+    .btn-nav {{
+      padding: 12px 22px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Heebo', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      background: #f1f2f6;
+      color: var(--text-main);
+      transition: all 0.2s;
+    }}
+
+    .btn-nav:hover:not(:disabled) {{
+      background: #dfe6e9;
+    }}
+
+    .btn-nav:disabled {{
+      opacity: 0.45;
+      cursor: not-allowed;
+    }}
+
+    .btn-primary {{
+      background: linear-gradient(135deg, var(--primary), #8c7ae6);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28);
+    }}
+
+    .btn-primary:hover:not(:disabled) {{
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      transform: translateY(-2px);
+    }}
+
+    /* Stage 2: Multiple Choice Quiz */
+    .quiz-question-box {{
+      text-align: center;
+      margin-bottom: 22px;
+    }}
+
+    .quiz-prompt {{
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }}
+
+    .quiz-target-word {{
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }}
+
+    .options-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }}
+
+    @media (max-width: 600px) {{
+      .options-grid {{
+        grid-template-columns: 1fr;
+      }}
+      .stepper {{
+        grid-template-columns: repeat(2, 1fr);
+      }}
+    }}
+
+    .option-btn {{
+      background: #fff;
+      border: 2px solid #dfe6e9;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }}
+
+    .option-btn:hover:not(:disabled) {{
+      border-color: var(--primary);
+      background: #f8f7ff;
+      transform: translateY(-2px);
+    }}
+
+    .option-letter {{
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #f1f2f6;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }}
+
+    .option-btn.correct {{
+      background: #ebfaf5;
+      border-color: var(--success);
+      color: #006b54;
+    }}
+
+    .option-btn.correct .option-letter {{
+      background: var(--success);
+      color: #fff;
+    }}
+
+    .option-btn.wrong {{
+      background: #fff5f5;
+      border-color: var(--danger);
+      color: #a82020;
+    }}
+
+    .option-btn.wrong .option-letter {{
+      background: var(--danger);
+      color: #fff;
+    }}
+
+    .feedback-banner {{
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 1rem;
+      display: none;
+    }}
+
+    .feedback-banner.show {{
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }}
+
+    .feedback-banner.ok {{
+      background: #ebfaf5;
+      color: #00896b;
+      border: 1px solid #55efc4;
+    }}
+
+    .feedback-banner.err {{
+      background: #fff5f5;
+      color: #d63031;
+      border: 1px solid #fab1a0;
+    }}
+
+    /* Stage 3: Cloze / Sentence Fill */
+    .sentence-box {{
+      background: #f8f7ff;
+      border: 2px solid rgba(108, 92, 231, 0.2);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }}
+
+    .sentence-en {{
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }}
+
+    .blank-slot {{
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 3px dashed var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 0 8px;
+      margin: 0 4px;
+    }}
+
+    .blank-slot.filled-ok {{
+      border-bottom-style: solid;
+      border-color: var(--success);
+      color: var(--success);
+    }}
+
+    .sentence-he-hint {{
+      font-size: 1rem;
+      color: var(--text-muted);
+      background: #fff;
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #dfe6e9;
+    }}
+
+    .word-bank {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }}
+
+    .bank-chip {{
+      background: #fff;
+      border: 2px solid #dfe6e9;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.03);
+    }}
+
+    .bank-chip:hover:not(:disabled) {{
+      border-color: var(--primary);
+      background: #f5f3ff;
+      transform: translateY(-2px);
+    }}
+
+    .bank-chip.used {{
+      opacity: 0.35;
+      pointer-events: none;
+      text-decoration: line-through;
+    }}
+
+    .bank-chip.shake {{
+      animation: shake 0.35s;
+      border-color: var(--danger);
+      background: #fff5f5;
+    }}
+
+    @keyframes shake {{
+      0%, 100% {{ transform: translateX(0); }}
+      25% {{ transform: translateX(-6px); }}
+      75% {{ transform: translateX(6px); }}
+    }}
+
+    /* Summary View */
+    .summary-box {{
+      text-align: center;
+      padding: 12px 6px;
+    }}
+
+    .summary-trophy {{
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }}
+
+    .summary-title {{
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }}
+
+    .summary-lists {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 20px 0;
+      text-align: right;
+    }}
+
+    @media (max-width: 600px) {{
+      .summary-lists {{
+        grid-template-columns: 1fr;
+      }}
+    }}
+
+    .sum-col {{
+      background: #f8f9fa;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid #dfe6e9;
+    }}
+
+    .sum-col.hard-col {{
+      background: #fff5f5;
+      border-color: #fab1a0;
+    }}
+
+    .sum-col.ok-col {{
+      background: #ebfaf5;
+      border-color: #55efc4;
+    }}
+
+    .sum-col h4 {{
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }}
+
+    .sum-chips {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+
+    .mini-chip {{
+      background: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }}
+
+    .summary-actions {{
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }}
+
+    .reset-link {{
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      text-decoration: underline;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 18px;
+      display: inline-block;
+    }}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">✨</div>
+      <div>
+        <h1>WordSpark English</h1>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill mastered-pill" title="מילים שנסגרו בהצלחה">
+        <span>✅ נסגרו:</span>
+        <span id="stat-mastered">0 / 189</span>
+      </div>
+      <div class="stat-pill focus-pill" id="header-focus-pill" title="לחצי לתרגול מרוכז של מילים להתעכבות">
+        <span>🔥 להתעכבות:</span>
+        <span id="stat-hard">0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Deck & Focus Mode Bar -->
+  <div class="control-panel">
+    <div class="deck-select-group">
+      <label for="deck-selector">📚 יחידת לימוד:</label>
+      <select id="deck-selector" class="deck-dropdown"></select>
+    </div>
+    <button id="toggle-focus-mode" class="btn-focus-mode">
+      <span>🎯 תרגול מרוכז: מילים להתעכבות</span>
+    </button>
+  </div>
+
+  <!-- 4-Stage Stepper -->
+  <div class="stepper">
+    <button class="step-btn active" data-stage="0">
+      <span class="step-icon">⚡</span>
+      <span class="step-title">פתיחה: מכירה?</span>
+    </button>
+    <button class="step-btn" data-stage="1">
+      <span class="step-icon">🃏</span>
+      <span class="step-title">1. כרטיסיות וזיכרון</span>
+    </button>
+    <button class="step-btn" data-stage="2">
+      <span class="step-icon">🧠</span>
+      <span class="step-title">2. בחן פירושים</span>
+    </button>
+    <button class="step-btn" data-stage="3">
+      <span class="step-icon">✍️</span>
+      <span class="step-title">3. השלמת משפטים</span>
+    </button>
+  </div>
+
+  <!-- Dynamic Main Stage -->
+  <main id="stage-container" class="stage-card"></main>
+
+  <div style="text-align: center;">
+    <button id="reset-progress-btn" class="reset-link">איפוס כל ההתקדמות השמורה</button>
+  </div>
+</div>
+
+<script>
+  const ALL_WORDS = {json_data};
+  const CHUNK_SIZE = 10;
+  const STORAGE_KEY = 'wordspark_tamar_progress_v1';
+
+  // Load saved state
+  let savedState = {{
+    hardIds: [],
+    masteredIds: [],
+    currentDeck: 0
+  }};
+
+  try {{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {{
+      const parsed = JSON.parse(raw);
+      savedState = {{ ...savedState, ...parsed }};
+    }}
+  }} catch (e) {{}}
+
+  function saveProgress() {{
+    try {{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+    }} catch (e) {{}}
+    updateHeaderStats();
+  }}
+
+  let hardSet = new Set(savedState.hardIds);
+  let masteredSet = new Set(savedState.masteredIds);
+
+  let currentDeckIndex = savedState.currentDeck || 0;
+  let isFocusMode = false;
+  let currentStage = 0; // 0: Triage, 1: Flashcards, 2: Quiz, 3: Cloze, 4: Summary
+
+  // Auto-advance timer state for Stage 1
+  let autoAdvanceOn = false;
+  let autoTimer = null;
+  let autoProgressInterval = null;
+
+  // Stage-specific runtime states
+  let stageIdx = 0;
+  let activeWords = [];
+  let quizQuestions = [];
+  let quizAnswered = false;
+  let stageScore = 0;
+  let clozeOrder = [];
+  let clozeUsedIds = new Set();
+
+  const totalDecks = Math.ceil(ALL_WORDS.length / CHUNK_SIZE);
+
+  // Build Deck Dropdown
+  const deckSelector = document.getElementById('deck-selector');
+  function buildDeckOptions() {{
+    deckSelector.innerHTML = '';
+    for (let i = 0; i < totalDecks; i++) {{
+      const start = i * CHUNK_SIZE + 1;
+      const end = Math.min((i + 1) * CHUNK_SIZE, ALL_WORDS.length);
+      const chunk = ALL_WORDS.slice(i * CHUNK_SIZE, end);
+      const masteredCount = chunk.filter(w => masteredSet.has(w.id)).length;
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `סבב ${{i + 1}} (מילים ${{start}}–${{end}}) • נסגרו ${{masteredCount}}/${{chunk.length}}`;
+      if (i === currentDeckIndex && !isFocusMode) opt.selected = true;
+      deckSelector.appendChild(opt);
+    }}
+  }}
+
+  function updateHeaderStats() {{
+    savedState.hardIds = Array.from(hardSet);
+    savedState.masteredIds = Array.from(masteredSet);
+    savedState.currentDeck = currentDeckIndex;
+    document.getElementById('stat-mastered').textContent = `${{masteredSet.size}} / ${{ALL_WORDS.length}}`;
+    document.getElementById('stat-hard').textContent = `${{hardSet.size}}`;
+    buildDeckOptions();
+  }}
+
+  function speakWord(text) {{
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }}
+
+  function shuffleArray(arr) {{
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {{
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }}
+    return copy;
+  }}
+
+  function getDeckWords() {{
+    if (isFocusMode) {{
+      const hardWords = ALL_WORDS.filter(w => hardSet.has(w.id));
+      return hardWords.slice(0, CHUNK_SIZE);
+    }}
+    const start = currentDeckIndex * CHUNK_SIZE;
+    const base = ALL_WORDS.slice(start, start + CHUNK_SIZE);
+    // Prioritize hard words inside the deck while keeping all 10
+    const hardInDeck = base.filter(w => hardSet.has(w.id));
+    const regularInDeck = base.filter(w => !hardSet.has(w.id));
+    return [...hardInDeck, ...regularInDeck];
+  }}
+
+  function stopAutoAdvance() {{
+    if (autoTimer) clearTimeout(autoTimer);
+    if (autoProgressInterval) clearInterval(autoProgressInterval);
+    autoTimer = null;
+    autoProgressInterval = null;
+  }}
+
+  function setStage(stageNum) {{
+    stopAutoAdvance();
+    currentStage = stageNum;
+    stageIdx = 0;
+    stageScore = 0;
+    activeWords = getDeckWords();
+
+    document.querySelectorAll('.step-btn').forEach(btn => {{
+      const s = Number(btn.dataset.stage);
+      btn.classList.toggle('active', s === currentStage);
+    }});
+
+    if (isFocusMode && activeWords.length === 0) {{
+      renderEmptyFocusMode();
+      return;
+    }}
+
+    if (currentStage === 0) renderStage0();
+    else if (currentStage === 1) renderStage1();
+    else if (currentStage === 2) {{
+      prepareQuiz();
+      renderStage2();
+    }}
+    else if (currentStage === 3) {{
+      clozeOrder = shuffleArray(activeWords);
+      clozeUsedIds = new Set();
+      renderStage3();
+    }}
+    else if (currentStage === 4) renderSummary();
+  }}
+
+  function renderEmptyFocusMode() {{
+    const container = document.getElementById('stage-container');
+    container.innerHTML = `
+      <div class="summary-box">
+        <div class="summary-trophy">🎉</div>
+        <h2 class="summary-title">אין כרגע מילים ברשימת ההתעכבות!</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">
+          כל המילים שסימנת כבר תורגלו או שעדיין לא סימנת מילים קשות.
+        </p>
+        <button class="btn-nav btn-primary" onclick="exitFocusMode()">חזרה לסבבי הלימוד הרגילים</button>
+      </div>
+    `;
+  }}
+
+  function exitFocusMode() {{
+    isFocusMode = false;
+    document.getElementById('toggle-focus-mode').classList.remove('active');
+    setStage(0);
+  }}
+
+  // ================= STAGE 0: TRIAGE GAME =================
+  function renderStage0() {{
+    const container = document.getElementById('stage-container');
+    if (stageIdx >= activeWords.length) {{
+      const hardCount = activeWords.filter(w => hardSet.has(w.id)).length;
+      container.innerHTML = `
+        <div class="summary-box">
+          <div class="summary-trophy">🎯</div>
+          <h2 class="summary-title">המיון המהיר הושלם!</h2>
+          <p style="font-size: 1.08rem; color: var(--text-muted); margin-bottom: 18px;">
+            סימנת <strong>${{hardCount}}</strong> מילים להתעכבות מיוחדת בסבב הזה.
+            המילים האלה יופיעו ראשונות ויודגשו בכרטיסיות!
+          </p>
+          <div class="summary-actions">
+            <button class="btn-nav btn-primary" onclick="setStage(1)">מעבר לשלב 1: כרטיסיות לימוד 🃏</button>
+            <button class="btn-nav" onclick="setStage(0)">מיון מחדש 🔄</button>
+          </div>
+        </div>
+      `;
+      return;
+    }}
+
+    const word = activeWords[stageIdx];
+    const pct = Math.round((stageIdx / activeWords.length) * 100);
+
+    container.innerHTML = `
+      <div>
+        <div class="stage-header">
+          <span class="stage-badge">⚡ משחק פתיחה: מכירה או מתעכבים?</span>
+          <span class="progress-text">מילה ${{stageIdx + 1}} מתוך ${{activeWords.length}}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${{pct}}%"></div></div>
+
+        <div class="triage-box">
+          <p class="triage-hint">הציצי במילה באנגלית: האם את שולטת בפירוש שלה בביטחון, או שכדאי לעצור ולהתעכב עליה?</p>
+          <div class="triage-word-card">
+            <div class="triage-word en-text">${{word.en}}</div>
+            <button class="audio-btn" onclick="speakWord('${{word.en.replace(/'/g, "\\'")}}')" title="השמע הגייה">🔊</button>
+          </div>
+
+          <div class="triage-actions">
+            <button class="btn-choice-big btn-know" onclick="handleTriage(true)">
+              <span>😎 מכירה בול!</span>
+              <span style="font-size:0.82rem; font-weight:500;">המשך למילה הבאה</span>
+            </button>
+            <button class="btn-choice-big btn-pause" onclick="handleTriage(false)">
+              <span>🛑 נעצור פה</span>
+              <span style="font-size:0.82rem; font-weight:500;">הוסף לרשימת התעכבות</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }}
+
+  function handleTriage(knowsIt) {{
+    const word = activeWords[stageIdx];
+    if (knowsIt) {{
+      hardSet.delete(word.id);
+    }} else {{
+      hardSet.add(word.id);
+      masteredSet.delete(word.id);
+    }}
+    saveProgress();
+    stageIdx++;
+    renderStage0();
+  }}
+
+  // ================= STAGE 1: FLASHCARDS =================
+  function renderStage1() {{
+    stopAutoAdvance();
+    const container = document.getElementById('stage-container');
+    // Re-order so hard words in current set stay prioritized
+    if (stageIdx === 0) {{
+      const hardFirst = activeWords.filter(w => hardSet.has(w.id));
+      const rest = activeWords.filter(w => !hardSet.has(w.id));
+      activeWords = [...hardFirst, ...rest];
+    }}
+
+    const word = activeWords[stageIdx];
+    const isHard = hardSet.has(word.id);
+    const isMastered = masteredSet.has(word.id);
+    const pct = Math.round(((stageIdx + 1) / activeWords.length) * 100);
+
+    container.innerHTML = `
+      <div>
+        <div class="stage-header">
+          <span class="stage-badge">🃏 שלב 1: כרטיסיות וזיכרון אסוציאטיבי</span>
+          <span class="progress-text">כרטיסייה ${{stageIdx + 1}} מתוך ${{activeWords.length}}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${{pct}}%"></div></div>
+
+        <div class="flashcard-controls-top">
+          <button class="toggle-auto ${{autoAdvanceOn ? 'on' : ''}}" onclick="toggleAutoAdvance()">
+            <span>${{autoAdvanceOn ? '⏸️ התקדמות אוטומטית: פעילה' : '▶️ הפעל התקדמות אוטומטית'}}</span>
+          </button>
+          <span style="font-size:0.85rem; color: var(--text-muted);">
+            ${{isHard ? '⏳ מילה להתעכבות (זמן צפייה ממושך יותר)' : '✨ לחצי על הרמקול לשמיעת הגייה'}}
+          </span>
+        </div>
+
+        <div class="auto-bar" id="auto-progress-bar"></div>
+
+        <div class="flashcard-main ${{isHard ? 'is-hard' : ''}}">
+          ${{isHard ? '<div class="hard-ribbon">🔥 להתעכבות</div>' : ''}}
+          <div class="card-emoji">${{word.icon}}</div>
+          <div class="card-word-row">
+            <span class="card-word en-text">${{word.en}}</span>
+            <button class="audio-btn" onclick="speakWord('${{word.en.replace(/'/g, "\\'")}}')" title="השמע הגייה">🔊</button>
+          </div>
+          <div class="card-meaning">${{word.he}}</div>
+
+          <div class="assoc-box">
+            <span class="assoc-label">💡 טריק לזכור:</span>
+            ${{word.assoc}}
+          </div>
+
+          <div class="card-status-actions">
+            <button class="btn-tag mark-hard ${{isHard ? 'active' : ''}}" onclick="toggleWordHard(${{word.id}})">
+              ${{isHard ? '🔥 מסומנת להתעכבות' : '📌 סמני להתעכבות'}}
+            </button>
+            <button class="btn-tag mark-mastered ${{isMastered ? 'active' : ''}}" onclick="toggleWordMastered(${{word.id}})">
+              ${{isMastered ? '✅ נסגרה בהצלחה!' : '☑️ אני כבר מכירה מעולה'}}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-nav" onclick="prevCard()" ${{stageIdx === 0 ? 'disabled' : ''}}>➡️ הקודם</button>
+        ${{stageIdx < activeWords.length - 1
+          ? `<button class="btn-nav btn-primary" onclick="nextCard()">הבא ⬅️</button>`
+          : `<button class="btn-nav btn-primary" onclick="setStage(2)">לשלב 2: בחן פירושים 🧠</button>`
+        }}
+      </div>
+    `;
+
+    if (autoAdvanceOn) {{
+      startAutoTimer(isHard ? 7500 : 4500);
+    }}
+  }}
+
+  function startAutoTimer(durationMs) {{
+    stopAutoAdvance();
+    const bar = document.getElementById('auto-progress-bar');
+    const startTime = Date.now();
+    autoProgressInterval = setInterval(() => {{
+      const elapsed = Date.now() - startTime;
+      const ratio = Math.min(100, (elapsed / durationMs) * 100);
+      if (bar) bar.style.width = ratio + '%';
+    }}, 50);
+
+    autoTimer = setTimeout(() => {{
+      if (stageIdx < activeWords.length - 1) {{
+        stageIdx++;
+        renderStage1();
+      }} else {{
+        autoAdvanceOn = false;
+        setStage(2);
+      }}
+    }}, durationMs);
+  }}
+
+  function toggleAutoAdvance() {{
+    autoAdvanceOn = !autoAdvanceOn;
+    renderStage1();
+  }}
+
+  function toggleWordHard(id) {{
+    if (hardSet.has(id)) {{
+      hardSet.delete(id);
+    }} else {{
+      hardSet.add(id);
+      masteredSet.delete(id);
+    }}
+    saveProgress();
+    renderStage1();
+  }}
+
+  function toggleWordMastered(id) {{
+    if (masteredSet.has(id)) {{
+      masteredSet.delete(id);
+    }} else {{
+      masteredSet.add(id);
+      hardSet.delete(id);
+    }}
+    saveProgress();
+    renderStage1();
+  }}
+
+  function prevCard() {{
+    if (stageIdx > 0) {{
+      stageIdx--;
+      renderStage1();
+    }}
+  }}
+
+  function nextCard() {{
+    if (stageIdx < activeWords.length - 1) {{
+      stageIdx++;
+      renderStage1();
+    }}
+  }}
+
+  // ================= STAGE 2: MULTIPLE CHOICE QUIZ =================
+  function prepareQuiz() {{
+    // Order: hard words first so she focuses on them
+    const ordered = [
+      ...activeWords.filter(w => hardSet.has(w.id)),
+      ...activeWords.filter(w => !hardSet.has(w.id))
+    ];
+
+    quizQuestions = ordered.map(target => {{
+      // Pick 3 confusing distractors from ALL_WORDS (preferring nearby or similar length)
+      const pool = ALL_WORDS.filter(w => w.id !== target.id && w.he !== target.he);
+      const shuffledPool = shuffleArray(pool);
+      const distractors = shuffledPool.slice(0, 3).map(d => d.he);
+      const options = shuffleArray([target.he, ...distractors]);
+      return {{
+        word: target,
+        options: options,
+        correctAnswer: target.he
+      }};
+    }});
+  }}
+
+  function renderStage2() {{
+    const container = document.getElementById('stage-container');
+    if (stageIdx >= quizQuestions.length) {{
+      container.innerHTML = `
+        <div class="summary-box">
+          <div class="summary-trophy">🏆</div>
+          <h2 class="summary-title">סיימת את שלב הפירושים!</h2>
+          <p style="font-size: 1.15rem; margin-bottom: 16px;">
+            ענית נכון על <strong>${{stageScore}}</strong> מתוך <strong>${{quizQuestions.length}}</strong> שאלות.
+          </p>
+          <p style="color: var(--text-muted); margin-bottom: 20px;">
+            מילים שצדקת בהן סומנו כ"נסגרו", ומילים שדרשו תיקון נשמרו אוטומטית להתעכבות נוספת.
+          </p>
+          <div class="summary-actions">
+            <button class="btn-nav btn-primary" onclick="setStage(3)">לשלב 3: השלמת משפטים בהקשר ✍️</button>
+            <button class="btn-nav" onclick="setStage(2)">תרגול פירושים מחדש 🔄</button>
+          </div>
+        </div>
+      `;
+      return;
+    }}
+
+    quizAnswered = false;
+    const q = quizQuestions[stageIdx];
+    const letters = ['א', 'ב', 'ג', 'ד'];
+    const pct = Math.round((stageIdx / quizQuestions.length) * 100);
+
+    container.innerHTML = `
+      <div>
+        <div class="stage-header">
+          <span class="stage-badge">🧠 שלב 2: מה הפירוש בעברית?</span>
+          <span class="progress-text">שאלה ${{stageIdx + 1}} מתוך ${{quizQuestions.length}} • ניקוד: ${{stageScore}}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${{pct}}%"></div></div>
+
+        <div class="quiz-question-box">
+          <div class="quiz-prompt">בחרי את הפירוש הנכון של המילה:</div>
+          <div class="quiz-target-word">
+            <span class="en-text">${{q.word.en}}</span>
+            <button class="audio-btn" onclick="speakWord('${{q.word.en.replace(/'/g, "\\'")}}')" title="השמע הגייה">🔊</button>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          ${{q.options.map((opt, idx) => `
+            <button class="option-btn" data-opt="${{opt.replace(/"/g, '&quot;')}}" onclick="checkQuizAnswer(this, '${{opt.replace(/'/g, "\\'")}}')">
+              <span class="option-letter">${{letters[idx]}}</span>
+              <span>${{opt}}</span>
+            </button>
+          `).join('')}}
+        </div>
+
+        <div id="quiz-feedback" class="feedback-banner"></div>
+      </div>
+
+      <div class="nav-row" style="justify-content: flex-end;">
+        <button id="quiz-next-btn" class="btn-nav btn-primary" style="display:none;" onclick="nextQuizQuestion()">
+          ${{stageIdx < quizQuestions.length - 1 ? 'לשאלה הבאה ⬅️' : 'לסיכום השלב 🏁'}}
+        </button>
+      </div>
+    `;
+  }}
+
+  function checkQuizAnswer(btnEl, selectedOpt) {{
+    if (quizAnswered) return;
+    quizAnswered = true;
+
+    const q = quizQuestions[stageIdx];
+    const isCorrect = selectedOpt === q.correctAnswer;
+    const feedback = document.getElementById('quiz-feedback');
+    const allBtns = document.querySelectorAll('.option-btn');
+
+    allBtns.forEach(b => {{
+      b.disabled = true;
+      if (b.dataset.opt === q.correctAnswer) {{
+        b.classList.add('correct');
+      }}
+    }});
+
+    if (isCorrect) {{
+      stageScore++;
+      masteredSet.add(q.word.id);
+      hardSet.delete(q.word.id);
+      feedback.className = 'feedback-banner show ok';
+      feedback.innerHTML = `🎉 מדויק! <strong>${{q.word.en}}</strong> = ${{q.word.he}} (המילה סומנה כנסגרה!)`;
+    }} else {{
+      btnEl.classList.add('wrong');
+      hardSet.add(q.word.id);
+      masteredSet.delete(q.word.id);
+      feedback.className = 'feedback-banner show err';
+      feedback.innerHTML = `💡 לא נורא! הפירוש הנכון של <strong class="en-text">${{q.word.en}}</strong> הוא: <strong>${{q.word.he}}</strong> (${{q.word.assoc}}). הוספנו להתעכבות!`;
+    }}
+
+    saveProgress();
+    document.getElementById('quiz-next-btn').style.display = 'inline-block';
+  }}
+
+  function nextQuizQuestion() {{
+    stageIdx++;
+    renderStage2();
+  }}
+
+  // ================= STAGE 3: SENTENCE COMPLETION =================
+  function renderStage3() {{
+    const container = document.getElementById('stage-container');
+    if (stageIdx >= clozeOrder.length) {{
+      renderSummary();
+      return;
+    }}
+
+    const currentItem = clozeOrder[stageIdx];
+    const pct = Math.round((stageIdx / clozeOrder.length) * 100);
+    const sentenceHtml = currentItem.sentEn.replace('____', `<span id="cloze-blank" class="blank-slot">?</span>`);
+
+    // Word bank sorted alphabetically for clean scanning
+    const bankWords = [...activeWords].sort((a, b) => a.en.localeCompare(b.en));
+
+    container.innerHTML = `
+      <div>
+        <div class="stage-header">
+          <span class="stage-badge">✍️ שלב 3: השלמת מילים בהקשר</span>
+          <span class="progress-text">משפט ${{stageIdx + 1}} מתוך ${{clozeOrder.length}}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${{pct}}%"></div></div>
+
+        <div class="sentence-box">
+          <div class="sentence-en en-text">${{sentenceHtml}}</div>
+          <div class="sentence-he-hint" id="cloze-he-box" style="display:none;">
+            🇮🇱 ${{currentItem.sentHe}}
+          </div>
+          <div style="margin-top: 10px;">
+            <button class="btn-tag" id="show-hint-btn" onclick="document.getElementById('cloze-he-box').style.display='inline-block'; this.style.display='none';">
+              👀 הצג תרגום עזר למשפט
+            </button>
+          </div>
+        </div>
+
+        <p style="text-align:center; font-weight:700; color:var(--text-muted); margin-bottom:12px;">
+          בחרי את המילה המתאימה מתוך מאגר הסבב:
+        </p>
+
+        <div class="word-bank">
+          ${{bankWords.map(w => `
+            <button class="bank-chip en-text ${{clozeUsedIds.has(w.id) ? 'used' : ''}}"
+                    data-wid="${{w.id}}"
+                    onclick="checkClozeWord(this, ${{w.id}})">
+              ${{w.en}}
+            </button>
+          `).join('')}}
+        </div>
+
+        <div id="cloze-feedback" class="feedback-banner"></div>
+      </div>
+
+      <div class="nav-row" style="justify-content: flex-end;">
+        <button id="cloze-next-btn" class="btn-nav btn-primary" style="display:none;" onclick="nextClozeSentence()">
+          ${{stageIdx < clozeOrder.length - 1 ? 'למשפט הבא ⬅️' : 'לסיכום הסבב המלא 🎉'}}
+        </button>
+      </div>
+    `;
+  }}
+
+  let clozeSolved = false;
+  let clozeMistakeOnCurrent = false;
+
+  function checkClozeWord(chipEl, pickedId) {{
+    if (clozeSolved) return;
+    const target = clozeOrder[stageIdx];
+    const feedback = document.getElementById('cloze-feedback');
+    const blank = document.getElementById('cloze-blank');
+
+    if (pickedId === target.id) {{
+      clozeSolved = true;
+      clozeUsedIds.add(target.id);
+      chipEl.classList.add('used');
+      blank.textContent = target.en;
+      blank.classList.add('filled-ok');
+
+      document.getElementById('cloze-he-box').style.display = 'inline-block';
+      const hintBtn = document.getElementById('show-hint-btn');
+      if (hintBtn) hintBtn.style.display = 'none';
+
+      if (!clozeMistakeOnCurrent) {{
+        masteredSet.add(target.id);
+        hardSet.delete(target.id);
+      }}
+      saveProgress();
+
+      const fullSentence = target.sentEn.replace('____', target.en);
+      speakWord(fullSentence);
+
+      feedback.className = 'feedback-banner show ok';
+      feedback.innerHTML = `🌟 כל הכבוד! המשפט המלא הושלם בהצלחה.`;
+      document.getElementById('cloze-next-btn').style.display = 'inline-block';
+    }} else {{
+      clozeMistakeOnCurrent = true;
+      hardSet.add(target.id);
+      masteredSet.delete(target.id);
+      saveProgress();
+
+      chipEl.classList.remove('shake');
+      void chipEl.offsetWidth;
+      chipEl.classList.add('shake');
+
+      const pickedObj = ALL_WORDS.find(w => w.id === pickedId);
+      feedback.className = 'feedback-banner show err';
+      feedback.innerHTML = `🤔 לא בדיוק... המשמעות של <strong class="en-text">${{pickedObj.en}}</strong> היא "${{pickedObj.he}}". נסי מילה אחרת שמתאימה להקשר!`;
+    }}
+  }}
+
+  function nextClozeSentence() {{
+    clozeSolved = false;
+    clozeMistakeOnCurrent = false;
+    stageIdx++;
+    renderStage3();
+  }}
+
+  // ================= ROUND SUMMARY =================
+  function renderSummary() {{
+    const container = document.getElementById('stage-container');
+    const closedInRound = activeWords.filter(w => masteredSet.has(w.id));
+    const hardInRound = activeWords.filter(w => hardSet.has(w.id));
+
+    container.innerHTML = `
+      <div class="summary-box">
+        <div class="summary-trophy">🎊</div>
+        <h2 class="summary-title">כל הכבוד! סיימת את הסבב</h2>
+        <p style="color: var(--text-muted);">
+          הנה תמונת המצב שלך בסבב הנוכחי:
+        </p>
+
+        <div class="summary-lists">
+          <div class="sum-col ok-col">
+            <h4>✅ נסגרו בהצלחה (${{closedInRound.length}})</h4>
+            <div class="sum-chips">
+              ${{closedInRound.length
+                ? closedInRound.map(w => `<span class="mini-chip en-text">${{w.en}}</span>`).join('')
+                : '<span style="font-size:0.88rem; color:var(--text-muted);">עדיין לא נסגרו מילים בסבב זה</span>'
+              }}
+            </div>
+          </div>
+
+          <div class="sum-col hard-col">
+            <h4>🔥 להתעכבות והמשך למידה (${{hardInRound.length}})</h4>
+            <div class="sum-chips">
+              ${{hardInRound.length
+                ? hardInRound.map(w => `<span class="mini-chip en-text">${{w.en}}</span>`).join('')
+                : '<span style="font-size:0.88rem; color:#00896b;">אפס מילים קשות! שליטה מלאה 🌟</span>'
+              }}
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          ${{hardInRound.length > 0
+            ? `<button class="btn-nav btn-focus-mode" onclick="practiceHardOnly()">🎯 תרגול מרוכז רק על המילים הקשות (${{hardInRound.length}})</button>`
+            : ''
+          }}
+          ${{!isFocusMode && currentDeckIndex < totalDecks - 1
+            ? `<button class="btn-nav btn-primary" onclick="goNextDeck()">מעבר לסבב הבא (סבב ${{currentDeckIndex + 2}}) 🚀</button>`
+            : ''
+          }}
+          <button class="btn-nav" onclick="setStage(0)">חזרה לתחילת הסבב 🔄</button>
+        </div>
+      </div>
+    `;
+  }}
+
+  function practiceHardOnly() {{
+    isFocusMode = true;
+    document.getElementById('toggle-focus-mode').classList.add('active');
+    setStage(1);
+  }}
+
+  function goNextDeck() {{
+    isFocusMode = false;
+    document.getElementById('toggle-focus-mode').classList.remove('active');
+    currentDeckIndex = (currentDeckIndex + 1) % totalDecks;
+    saveProgress();
+    setStage(0);
+  }}
+
+  // Event Listeners
+  deckSelector.addEventListener('change', (e) => {{
+    isFocusMode = false;
+    document.getElementById('toggle-focus-mode').classList.remove('active');
+    currentDeckIndex = Number(e.target.value);
+    saveProgress();
+    setStage(0);
+  }});
+
+  document.getElementById('toggle-focus-mode').addEventListener('click', () => {{
+    isFocusMode = !isFocusMode;
+    document.getElementById('toggle-focus-mode').classList.toggle('active', isFocusMode);
+    setStage(isFocusMode ? 1 : 0);
+  }});
+
+  document.getElementById('header-focus-pill').addEventListener('click', () => {{
+    isFocusMode = true;
+    document.getElementById('toggle-focus-mode').classList.add('active');
+    setStage(1);
+  }});
+
+  document.querySelectorAll('.step-btn').forEach(btn => {{
+    btn.addEventListener('click', () => {{
+      setStage(Number(btn.dataset.stage));
+    }});
+  }});
+
+  document.getElementById('reset-progress-btn').addEventListener('click', () => {{
+    if (confirm('לאפס את כל המילים שסומנו כנסגרו או להתעכבות?')) {{
+      hardSet.clear();
+      masteredSet.clear();
+      currentDeckIndex = 0;
+      isFocusMode = false;
+      document.getElementById('toggle-focus-mode').classList.remove('active');
+      saveProgress();
+      setStage(0);
+    }}
+  }});
+
+  // Init
+  updateHeaderStats();
+  setStage(0);
+</script>
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_template)
+
+print("Generated index.html successfully, size:", len(html_template))
